@@ -51,18 +51,19 @@ Testleri çalıştırmak için: `python manage.py test sikayet`
 ## İnternette yayınlama (PythonAnywhere, ücretsiz)
 
 1. https://www.pythonanywhere.com adresinden ücretsiz ("Beginner") hesap açın. Kullanıcı adınız site adresiniz olur: `kullaniciadi.pythonanywhere.com`.
-2. **Consoles → Bash** ile bir konsol açın ve şunu çalıştırın (depo adresini kendi adresinizle değiştirin):
+2. Sağ üstteki **Account** sayfasında **API token** sekmesine girin ve **Create a new API token** düğmesine basın. (Bu yapılmazsa kurulum "Could not find your API token" hatası verir.)
+3. **Consoles → Bash** ile yeni bir konsol açın ve şunu çalıştırın:
    ```bash
    pip3.10 install --user pythonanywhere
    pa_autoconfigure_django.py --python=3.12 https://github.com/tubakiilic7-commits/kent-sorun-bildirim.git
    ```
    Bu komut bir süre çalışır. Sanal ortamı kurar, veritabanını oluşturur ve web uygulamasını ayarlar. Süper kullanıcı sorarsa istediğiniz bilgileri girebilirsiniz; bu hesap uygulamada kullanılmaz.
-3. Aynı konsolda örnek verileri yükleyin:
+4. Aynı konsolda örnek verileri yükleyin:
    ```bash
    cd ~/KULLANICI.pythonanywhere.com
    python manage.py ornek_veri --sifre "KendiGüçlüŞifreniz"
    ```
-4. **Web** sekmesinde **Reload** düğmesine basın. Site `https://KULLANICI.pythonanywhere.com` adresinde açılır.
+5. **Web** sekmesinde **Reload** düğmesine basın. Site `https://KULLANICI.pythonanywhere.com` adresinde açılır.
 
 Güncelleme yapınca konsolda şunları çalıştırın, ardından Web sekmesinde **Reload**'a basın:
 
