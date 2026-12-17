@@ -44,7 +44,7 @@
     <div class="d-flex flex-wrap gap-1 mb-3"><span class="rozet rozet-acil-{{ secili.aciliyet_sinifi }}">Aciliyet {{ secili.aciliyet_puani|floatformat:0 }}</span>{% durum_rozet secili.durum %}<span class="rozet rozet-beklemede">{{ secili.bildirim_sayisi }} bildirim</span></div>
     <div class="mini-harita mb-2" id="mini-harita" data-enlem="{{ secili.enlem|stringformat:'f' }}" data-boylam="{{ secili.boylam|stringformat:'f' }}"></div>
     <div class="small text-soluk mb-2">{{ secili.adres }} · {{ secili.olusturma_tarihi|tarih_kisa }}</div>
-    {% if ilk_bildirim.fotograf %}<a href="{{ ilk_bildirim.fotograf.url }}" target="_blank"><img class="foto-kucuk mb-2" src="{{ ilk_bildirim.fotograf.url }}" alt="Vatandaş fotoğrafı"></a>{% endif %}
+    {% include "sikayet/ortak/_foto_galeri.html" with bildirim=ilk_bildirim %}
     <div class="alinti mb-3">“{{ ilk_bildirim.aciklama }}”{% if secili.bildirim_sayisi > 1 %}<div class="text-soluk small fst-normal mt-1">+{{ secili.bildirim_sayisi|add:"-1" }} benzer bildirim</div>{% endif %}</div>
 
     {% if secili.durum == 'birimde' or secili.durum == 'beklemede' or secili.durum == 'alindi' %}

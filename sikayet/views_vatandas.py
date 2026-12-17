@@ -18,7 +18,8 @@ def yeni_bildirim(request):
         v = form.cleaned_data
         try:
             kayit, yeni = services.bildirim_olustur(
-                request.user, v["kategori"], v["enlem"], v["boylam"], v["adres"], v["aciklama"], v["fotograf"]
+                request.user, v["kategori"], v["enlem"], v["boylam"], v["adres"], v["aciklama"], v["fotograf"],
+                [v.get("fotograf2"), v.get("fotograf3")],
             )
         except services.IsKuraliHatasi as hata:
             form.add_error(None, str(hata))
@@ -29,7 +30,12 @@ def yeni_bildirim(request):
     return render(
         request,
         "sikayet/vatandas/yeni_bildirim.html",
-        {"form": form, "kategoriler": kategoriler, "aktif": "yeni"},
+        {
+            "form": form,
+            "kategoriler": kategoriler,
+            "aktif": "yeni",
+            "foto_alanlari": [("fotograf", "fotoğraf ekle"), ("fotograf2", "isteğe bağlı"), ("fotograf3", "isteğe bağlı")],
+        },
     )
 
 

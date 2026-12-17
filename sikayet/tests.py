@@ -65,6 +65,15 @@ class Temel(TestCase):
 
 
 class KuralTestleri(Temel):
+    def test_fotograf_sayisi(self):
+        with self.assertRaises(services.IsKuraliHatasi):
+            services.bildirim_olustur(self.v1, self.cukur, "37.7", "29.0", "", "Çukur", None, [foto()])
+        kayit, _ = services.bildirim_olustur(
+            self.v1, self.cukur, "37.7", "29.0", "", "Çukur", foto(), [foto("b.jpg"), foto("c.jpg"), foto("d.jpg")]
+        )
+        self.assertEqual(len(kayit.ilk_bildirim.fotograflar), 3)  # en fazla 3
+
+
     def test_aciliyet_yarisi_kategori_yarisi_bildirim(self):
         self.assertEqual(services.aciliyet_hesapla(self.cukur, 1), 60)       # 50 + 10
         self.assertEqual(services.aciliyet_hesapla(self.kaldirim, 1), 30)    # 20 + 10
@@ -248,9 +257,12 @@ class EkranTestleri(Temel):
         self.assertEqual(c.get(reverse("api_kategori_oner"), {"metin": "asfalt bozuk"}).json()["kategori"]["id"], self.cukur.pk)
         r = c.post(reverse("yeni_bildirim"), {
             "enlem": "37.776500", "boylam": "29.086400", "adres": "Lise Cd.", "aciklama": "Büyük çukur",
-            "kategori": self.cukur.pk, "fotograf": foto(),
+            "kategori": self.cukur.pk, "fotograf": foto(), "fotograf3": foto("ucuncu.jpg"),
         })
         kayit = SorunKaydi.objects.get()
+        # 1. fotoğraf zorunlu, 2. ve 3. isteğe bağlı: boş bırakılan atlanır
+        self.assertEqual(len(kayit.ilk_bildirim.fotograflar), 2)
+        self.assertEqual(sayfa.content.decode().count('class="foto-girdi"'), 3)
         self.assertRedirects(r, reverse("bildirim_alindi", args=[kayit.pk]))
         self.assertContains(c.get(reverse("bildirim_alindi", args=[kayit.pk])), f"#{kayit.pk}")
         self.assertEqual(

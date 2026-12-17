@@ -278,3 +278,13 @@ a.gorev-kart:active{transform:scale(.99)}
 .saha-bos b{color:#333}
 .saha-bos span{font-size:.85rem}
 .saha-serit{background:#eef3fc;color:var(--lacivert);font-size:.8rem;padding:.45rem 1.1rem;display:flex;justify-content:space-between;gap:.5rem}
+
+/* ---- bildirim: çoklu fotoğraf ---- */
+.foto-yuva{position:relative}
+.foto-ekle.zorunlu{border-color:var(--lacivert)}
+.foto-sil{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:var(--kirmizi);color:#fff;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.foto-galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.5rem}
+.foto-galeri a{display:block}
+.foto-galeri img{width:100%;height:90px;object-fit:cover;border-radius:10px}
+.foto-galeri.tekli{grid-template-columns:1fr}
+.foto-galeri.tekli img{height:150px}

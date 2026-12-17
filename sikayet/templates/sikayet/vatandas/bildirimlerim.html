@@ -32,7 +32,7 @@
       </div>
       {% if red %}<div class="alert alert-secondary small"><b>{{ red.islem_turu }}:</b> {{ red.aciklama }}</div>{% endif %}
       <div class="row g-4">
-        <div class="col-md-6"><div class="small text-soluk mb-1">Sizin fotoğrafınız</div>{% if benim_bildirimim.fotograf %}<img class="img-fluid rounded-3" style="max-height:240px;object-fit:cover;width:100%" src="{{ benim_bildirimim.fotograf.url }}" alt="Bildirim fotoğrafı">{% endif %}
+        <div class="col-md-6"><div class="small text-soluk mb-1">Sizin fotoğraflarınız</div>{% include "sikayet/ortak/_foto_galeri.html" with bildirim=benim_bildirimim %}
           <p class="small mt-2 mb-0">“{{ benim_bildirimim.aciklama }}”</p></div>
         <div class="col-md-6"><div class="small text-soluk mb-1">Çözüm fotoğrafı (saha ekibi)</div>
           {% if cozum_gorevi.cozum_fotografi %}<img class="img-fluid rounded-3" style="max-height:240px;object-fit:cover;width:100%" src="{{ cozum_gorevi.cozum_fotografi.url }}" alt="Çözüm fotoğrafı">{% else %}<div class="bg-light rounded-3 d-flex align-items-center justify-content-center text-soluk small" style="height:200px">Sorun çözüldüğünde burada görünecek</div>{% endif %}</div>

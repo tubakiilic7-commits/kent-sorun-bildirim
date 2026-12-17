@@ -1,0 +1,1 @@
+{% with fotolar=bildirim.fotograflar %}{% if fotolar %}<div class="foto-galeri mb-2{% if fotolar|length == 1 %} tekli{% endif %}">{% for f in fotolar %}<a href="{{ f.url }}" target="_blank" rel="noopener"><img src="{{ f.url }}" alt="Vatandaş fotoğrafı {{ forloop.counter }}" loading="lazy"></a>{% endfor %}</div>{% endif %}{% endwith %}

@@ -12,7 +12,7 @@
     <div class="mini-harita mb-2" id="mini-harita" style="height:150px"></div>
     <a class="btn btn-outline-dark w-100 rounded-pill fw-700" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ kayit.enlem|stringformat:'f' }},{{ kayit.boylam|stringformat:'f' }}">🧭 Yol Tarifi Al</a>
   </div>
-  {% if ilk_bildirim %}<div class="saha-kutu"><div class="fw-700 mb-2">Vatandaş bildirimi</div>{% if ilk_bildirim.fotograf %}<img class="foto-kucuk mb-2" src="{{ ilk_bildirim.fotograf.url }}" alt="Vatandaş fotoğrafı">{% endif %}<div class="small">“{{ ilk_bildirim.aciklama }}”</div></div>{% endif %}
+  {% if ilk_bildirim %}<div class="saha-kutu"><div class="fw-700 mb-2">Vatandaş bildirimi</div>{% include "sikayet/ortak/_foto_galeri.html" with bildirim=ilk_bildirim %}<div class="small">“{{ ilk_bildirim.aciklama }}”</div></div>{% endif %}
   {% if gorev.gorev_durumu == 'tamamlandi' %}
     <div class="saha-kutu"><div class="fw-700 mb-2">Çözüm ({{ gorev.tamamlanma_tarihi|tarih_kisa }})</div>{% if gorev.cozum_fotografi %}<img class="foto-kucuk mb-2" src="{{ gorev.cozum_fotografi.url }}" alt="Çözüm fotoğrafı">{% endif %}<div class="small">{{ gorev.cozum_notu }}</div></div>
   {% else %}

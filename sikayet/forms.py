@@ -52,12 +52,20 @@ class BildirimForm(forms.Form):
     adres = forms.CharField(max_length=255, required=False)
     aciklama = forms.CharField(max_length=1000, error_messages={"required": "Lütfen sorunu kısaca açıklayın."})
     fotograf = forms.FileField(error_messages={"required": "En az 1 fotoğraf eklemelisiniz."})
+    fotograf2 = forms.FileField(required=False)
+    fotograf3 = forms.FileField(required=False)
     kategori = forms.ModelChoiceField(
         queryset=Kategori.objects.filter(aktif=True), error_messages={"required": "Lütfen bir kategori seçin."}
     )
 
     def clean_fotograf(self):
         return fotograf_isle(self.cleaned_data.get("fotograf"))
+
+    def clean_fotograf2(self):
+        return fotograf_isle(self.cleaned_data.get("fotograf2"))
+
+    def clean_fotograf3(self):
+        return fotograf_isle(self.cleaned_data.get("fotograf3"))
 
     def clean(self):
         veri = super().clean()

@@ -42,9 +42,16 @@
       <div class="kart">
         <h2 class="kart-baslik border-bottom pb-2">2. Açıklama ve Fotoğraf</h2>
         <textarea class="form-control border-0 px-0 shadow-none" name="aciklama" id="aciklama" rows="3" maxlength="1000" placeholder="Açıklamanızı giriniz... (örn. Okul önündeki yolda büyük bir çukur var)">{{ form.aciklama.value|default:'' }}</textarea>
-        <p class="small mt-2 mb-2">Fotoğraf ekleyiniz. (En az 1 adet)</p>
-        <label class="foto-ekle" id="foto-onizleme"><span>📷</span><span>fotoğraf ekle</span>
-          <input type="file" name="fotograf" id="fotograf" accept="image/*" hidden></label>
+        <p class="small mt-2 mb-2">Fotoğraf ekleyiniz. (En az 1 adet, en fazla 3)</p>
+        <div class="d-flex flex-wrap gap-3">
+          {% for ad, etiket in foto_alanlari %}
+          <div class="foto-yuva">
+            <label class="foto-ekle{% if forloop.first %} zorunlu{% endif %}" data-bos="<span>📷</span><span>{{ etiket }}</span>"><span>📷</span><span>{{ etiket }}</span>
+              <input type="file" name="{{ ad }}" id="{{ ad }}" class="foto-girdi" accept="image/*" hidden></label>
+            <button type="button" class="foto-sil d-none" aria-label="Fotoğrafı kaldır">×</button>
+          </div>
+          {% endfor %}
+        </div>
       </div>
       <div class="kart">
         <h2 class="kart-baslik border-bottom pb-2">3. Kategori</h2>
@@ -101,12 +108,18 @@ document.getElementById('konumum').onclick=()=>{
   navigator.geolocation.getCurrentPosition(p=>{harita.setView([p.coords.latitude,p.coords.longitude],17);pinKoy(p.coords.latitude,p.coords.longitude);},
     ()=>alert('Konumunuz alınamadı. Haritaya dokunarak konum seçebilirsiniz.'),{enableHighAccuracy:true,timeout:10000});
 };
-// fotoğraf önizleme
+// fotoğraf önizleme (1. zorunlu, 2. ve 3. isteğe bağlı)
 const foto=document.getElementById('fotograf');
-foto.addEventListener('change',()=>{const f=foto.files[0];const kutu=document.getElementById('foto-onizleme');
-  kutu.querySelectorAll('span,img').forEach(x=>x.remove());
-  if(f){const img=document.createElement('img');img.src=URL.createObjectURL(f);kutu.prepend(img);} else {kutu.insertAdjacentHTML('afterbegin','<span>📷</span><span>fotoğraf ekle</span>');}
-  adimGuncelle();});
+document.querySelectorAll('.foto-yuva').forEach(yuva=>{
+  const girdi=yuva.querySelector('.foto-girdi'), kutu=yuva.querySelector('.foto-ekle'), sil=yuva.querySelector('.foto-sil');
+  const ciz=()=>{const f=girdi.files[0];
+    kutu.querySelectorAll('span,img').forEach(x=>x.remove());
+    if(f){const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='';kutu.prepend(img);sil.classList.remove('d-none');}
+    else{kutu.insertAdjacentHTML('afterbegin',kutu.dataset.bos);sil.classList.add('d-none');}
+    adimGuncelle();};
+  girdi.addEventListener('change',ciz);
+  sil.addEventListener('click',()=>{girdi.value='';ciz();});
+});
 // kategori önerisi
 const aciklama=document.getElementById('aciklama'), kategori=document.getElementById('kategori'), oneri=document.getElementById('oneri'), uygun=document.getElementById('oneri-uygun');
 let oneriId=null, zaman=null;

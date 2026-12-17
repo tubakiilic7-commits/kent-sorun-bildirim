@@ -219,10 +219,17 @@ class Bildirim(models.Model):
     kayit = models.ForeignKey(SorunKaydi, on_delete=models.CASCADE, related_name="bildirimler")
     kullanici = models.ForeignKey(Kullanici, on_delete=models.PROTECT, related_name="bildirimler")
     aciklama = models.CharField(max_length=1000)
-    fotograf = models.ImageField(upload_to="bildirim/%Y/%m/")
+    fotograf = models.ImageField(upload_to="bildirim/%Y/%m/")  # 1. fotoğraf (zorunlu)
+    fotograf2 = models.ImageField(upload_to="bildirim/%Y/%m/", blank=True)  # isteğe bağlı
+    fotograf3 = models.ImageField(upload_to="bildirim/%Y/%m/", blank=True)  # isteğe bağlı
     enlem = models.DecimalField(max_digits=9, decimal_places=6)
     boylam = models.DecimalField(max_digits=9, decimal_places=6)
     bildirim_tarihi = models.DateTimeField(default=timezone.now)
+
+    @property
+    def fotograflar(self):
+        """Yüklenmiş fotoğrafların listesi (1 ile 3 arası)."""
+        return [f for f in (self.fotograf, self.fotograf2, self.fotograf3) if f]
 
     class Meta:
         verbose_name = "Bildirim"

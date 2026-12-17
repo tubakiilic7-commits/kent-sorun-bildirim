@@ -159,10 +159,11 @@ def tum_aciliyetleri_guncelle():
 
 
 @transaction.atomic
-def bildirim_olustur(kullanici, kategori, enlem, boylam, adres, aciklama, fotograf):
-    """Vatandaş bildirimi. Dönüş: (kayit, yeni_kayit_mi)."""
+def bildirim_olustur(kullanici, kategori, enlem, boylam, adres, aciklama, fotograf, ek_fotograflar=()):
+    """Vatandaş bildirimi. 1 fotoğraf zorunlu, en fazla 2 ek fotoğraf. Dönüş: (kayit, yeni_kayit_mi)."""
     if not fotograf:
         raise IsKuraliHatasi("En az bir fotoğraf eklemelisiniz.")
+    ekler = [f for f in ek_fotograflar if f][:2]
     if enlem in (None, "") or boylam in (None, ""):
         raise IsKuraliHatasi("Lütfen sorunun konumunu haritada işaretleyin.")
     if not (aciklama or "").strip():
@@ -203,6 +204,8 @@ def bildirim_olustur(kullanici, kategori, enlem, boylam, adres, aciklama, fotogr
         kullanici=kullanici,
         aciklama=aciklama.strip()[:1000],
         fotograf=fotograf,
+        fotograf2=ekler[0] if len(ekler) > 0 else "",
+        fotograf3=ekler[1] if len(ekler) > 1 else "",
         enlem=enlem,
         boylam=boylam,
         bildirim_tarihi=simdi,
