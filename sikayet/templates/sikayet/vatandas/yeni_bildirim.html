@@ -1,0 +1,143 @@
+{% extends "sikayet/vatandas/base.html" %}
+{% load static %}
+{% block baslik %}Yeni Bildirim · Kent Sorun Bildirim{% endblock %}
+{% block ek_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block icerik %}
+<main class="icerik">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="sayfa-baslik">Yeni Bildirim Oluştur</h1>
+    <div class="adim-cubugu" id="adimlar">
+      <span id="a1" class="bekliyor"><i>1</i>Konum</span>
+      <span id="a2" class="bekliyor"><i>2</i>Açıklama ve Fotoğraf</span>
+      <span id="a3" class="bekliyor"><i>3</i>Kategori</span>
+      <span id="a4" class="bekliyor"><i>4</i>Gönder</span>
+    </div>
+  </div>
+  {% if form.errors %}
+  <div class="alert alert-danger">{% for alan in form %}{% for e in alan.errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+    <div class="small mt-1">Güvenlik nedeniyle fotoğrafı yeniden seçmeniz gerekir.</div></div>
+  {% endif %}
+  <div class="alert alert-warning py-2 small">Can veya mal güvenliğini tehdit eden acil durumlarda (yangın, su baskını, kaza) <b>112</b>'yi arayın.</div>
+  <form method="post" enctype="multipart/form-data" id="bildirim-form" novalidate>{% csrf_token %}
+  <input type="hidden" name="enlem" id="enlem" value="{{ form.enlem.value|default:'' }}">
+  <input type="hidden" name="boylam" id="boylam" value="{{ form.boylam.value|default:'' }}">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="kart h-100 d-flex flex-column">
+        <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3 border-bottom pb-2">
+          <h2 class="kart-baslik mb-0">1. Sorunun Konumu</h2><span class="small text-soluk">Pini sürükleyerek veya haritaya dokunarak konumu düzeltebilirsiniz.</span>
+        </div>
+        <div class="input-group mb-3">
+          <input type="search" class="form-control" id="adres-ara" placeholder="Adres veya mahalle ara..." style="border-radius:999px 0 0 999px">
+          <button class="btn btn-outline-secondary" type="button" id="ara-btn" style="border-radius:0 999px 999px 0">Ara</button>
+        </div>
+        <div class="bildirim-harita flex-grow-1" id="harita"></div>
+        <div class="d-flex align-items-center gap-2 mt-3 border rounded-pill px-3 py-2">
+          <input class="form-control border-0 p-0 shadow-none" name="adres" id="adres" maxlength="255" placeholder="Konum seçilmedi" value="{{ form.adres.value|default:'' }}">
+          <button type="button" class="btn btn-sm btn-success rounded-pill text-nowrap" id="konumum">📍 Konumumu bul</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6 d-flex flex-column gap-4">
+      <div class="kart">
+        <h2 class="kart-baslik border-bottom pb-2">2. Açıklama ve Fotoğraf</h2>
+        <textarea class="form-control border-0 px-0 shadow-none" name="aciklama" id="aciklama" rows="3" maxlength="1000" placeholder="Açıklamanızı giriniz... (örn. Okul önündeki yolda büyük bir çukur var)">{{ form.aciklama.value|default:'' }}</textarea>
+        <p class="small mt-2 mb-2">Fotoğraf ekleyiniz. (En az 1 adet)</p>
+        <label class="foto-ekle" id="foto-onizleme"><span>📷</span><span>fotoğraf ekle</span>
+          <input type="file" name="fotograf" id="fotograf" accept="image/*" hidden></label>
+      </div>
+      <div class="kart">
+        <h2 class="kart-baslik border-bottom pb-2">3. Kategori</h2>
+        <p class="small mb-1">Açıklamanıza göre sistem önerisi</p>
+        <p class="fw-700 small mb-3" id="oneri" style="color:var(--lacivert)">Açıklama yazdıkça öneri burada görünecek.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <button type="button" class="btn btn-outline-dark btn-sm rounded-3" id="oneri-uygun" disabled>✅ Öneri Uygun</button>
+          <select class="form-select form-select-sm w-auto flex-grow-1" name="kategori" id="kategori">
+            <option value="">Listeden başka kategori seç</option>
+            {% for k in kategoriler %}<option value="{{ k.pk }}" data-birim="{{ k.birim.birim_adi }}" {% if form.kategori.value|stringformat:"s" == k.pk|stringformat:"s" %}selected{% endif %}>{{ k.kategori_adi }} — {{ k.birim.birim_adi }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="uyari-kutu d-none" id="benzer"></div>
+      <div class="text-end"><button class="btn btn-primary btn-hap px-4" id="gonder">Bildirimi Gönder</button></div>
+    </div>
+  </div>
+  </form>
+</main>
+{% endblock %}
+{% block js %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+const MERKEZ=[37.7765,29.0864];
+const enlem=document.getElementById('enlem'), boylam=document.getElementById('boylam'), adres=document.getElementById('adres');
+const harita=L.map('harita').setView(MERKEZ,13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap katkıcıları'}).addTo(harita);
+let pin=null;
+function pinKoy(lat,lng,adresBul=true){
+  if(!pin){pin=L.marker([lat,lng],{draggable:true}).addTo(harita);pin.on('dragend',e=>{const p=e.target.getLatLng();pinKoy(p.lat,p.lng);});}
+  else pin.setLatLng([lat,lng]);
+  enlem.value=lat.toFixed(6); boylam.value=lng.toFixed(6);
+  if(adresBul) tersAdres(lat,lng);
+  adimGuncelle(); benzerKontrol();
+}
+if(enlem.value&&boylam.value){const p=[parseFloat(enlem.value),parseFloat(boylam.value)];pinKoy(p[0],p[1],false);harita.setView(p,17);}
+harita.on('click',e=>pinKoy(e.latlng.lat,e.latlng.lng));
+async function tersAdres(lat,lng){
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=tr&lat=${lat}&lon=${lng}`);
+    const d=await r.json(); if(d&&d.display_name){const a=d.address||{};
+      adres.value=[a.road,a.house_number,a.neighbourhood||a.suburb,a.town||a.city_district||a.county].filter(Boolean).join(', ')||d.display_name;}}
+  catch(e){ if(!adres.value) adres.value=`${lat.toFixed(5)}, ${lng.toFixed(5)}`; }
+}
+async function ara(){
+  const q=document.getElementById('adres-ara').value.trim(); if(!q) return;
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tr&accept-language=tr&q=${encodeURIComponent(q.toLowerCase().includes('denizli')?q:q+', Denizli')}`);
+    const d=await r.json(); if(d.length){const lat=parseFloat(d[0].lat),lng=parseFloat(d[0].lon);harita.setView([lat,lng],17);pinKoy(lat,lng);} else alert('Adres bulunamadı. Haritaya dokunarak konum seçebilirsiniz.');}
+  catch(e){alert('Adres araması şu an yapılamıyor. Haritaya dokunarak konum seçebilirsiniz.');}
+}
+document.getElementById('ara-btn').onclick=ara;
+document.getElementById('adres-ara').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ara();}});
+document.getElementById('konumum').onclick=()=>{
+  if(!navigator.geolocation){alert('Tarayıcınız konum bulmayı desteklemiyor.');return;}
+  navigator.geolocation.getCurrentPosition(p=>{harita.setView([p.coords.latitude,p.coords.longitude],17);pinKoy(p.coords.latitude,p.coords.longitude);},
+    ()=>alert('Konumunuz alınamadı. Haritaya dokunarak konum seçebilirsiniz.'),{enableHighAccuracy:true,timeout:10000});
+};
+// fotoğraf önizleme
+const foto=document.getElementById('fotograf');
+foto.addEventListener('change',()=>{const f=foto.files[0];const kutu=document.getElementById('foto-onizleme');
+  kutu.querySelectorAll('span,img').forEach(x=>x.remove());
+  if(f){const img=document.createElement('img');img.src=URL.createObjectURL(f);kutu.prepend(img);} else {kutu.insertAdjacentHTML('afterbegin','<span>📷</span><span>fotoğraf ekle</span>');}
+  adimGuncelle();});
+// kategori önerisi
+const aciklama=document.getElementById('aciklama'), kategori=document.getElementById('kategori'), oneri=document.getElementById('oneri'), uygun=document.getElementById('oneri-uygun');
+let oneriId=null, zaman=null;
+aciklama.addEventListener('input',()=>{clearTimeout(zaman);zaman=setTimeout(oneriAl,400);adimGuncelle();});
+async function oneriAl(){
+  const m=aciklama.value.trim(); if(m.length<3){return;}
+  const r=await fetch(`{% url 'api_kategori_oner' %}?metin=${encodeURIComponent(m)}`); const d=await r.json();
+  if(d.kategori){oneriId=d.kategori.id;oneri.textContent=`${d.kategori.ad} · ${d.kategori.birim}`;uygun.disabled=false;}
+  else{oneriId=null;oneri.textContent='Uygun kategori bulunamadı, lütfen listeden seçin.';uygun.disabled=true;}
+}
+uygun.onclick=()=>{if(oneriId){kategori.value=oneriId;kategori.dispatchEvent(new Event('change'));}};
+kategori.addEventListener('change',()=>{adimGuncelle();benzerKontrol();});
+async function benzerKontrol(){
+  const kutu=document.getElementById('benzer');
+  if(!kategori.value||!enlem.value){kutu.classList.add('d-none');return;}
+  const r=await fetch(`{% url 'api_benzer_kayit' %}?kategori=${kategori.value}&enlem=${enlem.value}&boylam=${boylam.value}`); const d=await r.json();
+  if(d.kayit){kutu.innerHTML=`<b style="color:#e0a020">i</b>&nbsp; Bu konumda benzer bir kayıt bulundu. Bildiriminiz <b>#${d.kayit.id}</b> numaralı kayda eklenecek ve önceliği artırılacaktır.`;kutu.classList.remove('d-none');}
+  else kutu.classList.add('d-none');
+}
+function adimGuncelle(){
+  const k=!!enlem.value, a=aciklama.value.trim().length>0&&foto.files.length>0, c=!!kategori.value;
+  document.getElementById('a1').classList.toggle('bekliyor',!k);
+  document.getElementById('a2').classList.toggle('bekliyor',!a);
+  document.getElementById('a3').classList.toggle('bekliyor',!c);
+  document.getElementById('a4').classList.toggle('bekliyor',!(k&&a&&c));
+}
+document.getElementById('bildirim-form').addEventListener('submit',e=>{
+  const eksik=[]; if(!enlem.value)eksik.push('haritada konum'); if(!aciklama.value.trim())eksik.push('açıklama'); if(!foto.files.length)eksik.push('fotoğraf'); if(!kategori.value)eksik.push('kategori');
+  if(eksik.length){e.preventDefault();alert('Lütfen eksik bilgileri tamamlayın: '+eksik.join(', '));return;}
+  document.getElementById('gonder').disabled=true; document.getElementById('gonder').textContent='Gönderiliyor...';
+});
+if(aciklama.value) oneriAl(); adimGuncelle(); benzerKontrol();
+</script>
+{% endblock %}

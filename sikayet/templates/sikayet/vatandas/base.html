@@ -1,0 +1,9 @@
+{% extends "sikayet/base.html" %}
+{% block govde %}
+{% if user.is_authenticated %}
+{% include "sikayet/ortak/ust_menu.html" with menu=VATANDAS_MENU %}
+{% else %}
+<header class="ust-menu"><a class="logo" href="{% url 'giris' %}">{% include "sikayet/ortak/logo.svg.html" %}<span>Kent Sorun Bildirim</span></a><nav></nav><a class="btn btn-primary btn-sm" href="{% url 'giris' %}">Giriş yap</a></header>
+{% endif %}
+{% block icerik %}{% endblock %}
+{% endblock %}

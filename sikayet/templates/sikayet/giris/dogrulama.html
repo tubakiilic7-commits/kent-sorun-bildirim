@@ -1,0 +1,31 @@
+{% extends "sikayet/giris/base_giris.html" %}
+{% block baslik %}Doğrulama Kodu · Kent Sorun Bildirim{% endblock %}
+{% block sol %}
+<h1>Şifre hatırlamanıza<br>gerek yok.</h1>
+<p>Her girişte telefonunuza ya da e-posta adresinize tek kullanımlık bir doğrulama kodu gönderilir.</p>
+{% endblock %}
+{% block sag %}
+<a href="{% url 'giris' %}" class="text-soluk text-decoration-none">← Geri</a>
+<h2 class="mt-3">Doğrulama Kodu</h2>
+<p class="text-soluk">{{ maskeli }} {% if eposta_mi %}adresinize{% else %}numaralı telefonunuza{% endif %} 6 haneli bir kod gönderdik. Kodu aşağıya girin.</p>
+{% if hata %}<div class="alert alert-danger py-2">{{ hata }}</div>{% endif %}
+<form method="post" id="kod-form" autocomplete="off">{% csrf_token %}
+  <div class="otp">{% for i in kutular %}<input name="kod" inputmode="numeric" maxlength="1" aria-label="Kodun {{ forloop.counter }}. hanesi" {% if forloop.first %}autofocus autocomplete="one-time-code"{% endif %}>{% endfor %}</div>
+  <p class="text-soluk mb-4">Kodun geçerlilik süresi: <b class="text-dark" id="sure">--:--</b></p>
+  <button class="btn btn-primary w-100 text-uppercase" name="islem" value="dogrula">Giriş</button>
+</form>
+<form method="post" class="text-center mt-4">{% csrf_token %}Kod gelmedi mi? <button class="btn btn-link p-0 fw-700 align-baseline" name="islem" value="tekrar">Tekrar gönder</button></form>
+{% endblock %}
+{% block js %}
+<script>
+const kutular=[...document.querySelectorAll('.otp input')];
+kutular.forEach((k,i)=>{
+  k.addEventListener('input',()=>{k.value=k.value.replace(/\D/g,'').slice(-1);if(k.value&&i<5)kutular[i+1].focus();if(kutular.every(x=>x.value))document.querySelector('#kod-form button').focus();});
+  k.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!k.value&&i>0)kutular[i-1].focus();});
+  k.addEventListener('paste',e=>{const r=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(r.length>1){e.preventDefault();r.split('').forEach((c,j)=>kutular[j]&&(kutular[j].value=c));kutular[Math.min(r.length,5)].focus();}});
+});
+let kalan={{ kalan }};const sure=document.getElementById('sure');
+function yaz(){const m=Math.floor(kalan/60),s=kalan%60;sure.textContent=kalan>0?`0${m}:${String(s).padStart(2,'0')}`:'süre doldu';}
+yaz();setInterval(()=>{if(kalan>0){kalan--;yaz();}},1000);
+</script>
+{% endblock %}

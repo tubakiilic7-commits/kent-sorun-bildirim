@@ -1,0 +1,24 @@
+{% extends "sikayet/vatandas/base.html" %}
+{% load sikayet_ekstra %}
+{% block baslik %}Bildiriminiz alındı{% endblock %}
+{% block icerik %}
+<main class="icerik d-flex justify-content-center">
+  <div class="kart text-center" style="max-width:680px;width:100%;padding:2.5rem 2.5rem 2.2rem;border-radius:30px">
+    <div class="onay-daire">✓</div>
+    <h1 class="fw-700 mt-4" style="font-size:2rem">Bildiriminiz alındı</h1>
+    <p class="text-soluk">Teşekkür ederiz. Bildiriminiz ilgili birime iletildi.<br>Durum değiştikçe size {% if user.telefon %}SMS{% else %}e-posta{% endif %} ile bilgi verilecektir.</p>
+    <div class="row g-3 text-start my-3">
+      <div class="col-sm-4"><div class="bilgi-kutu"><div class="small text-soluk">Takip numarası</div><div class="fw-700" style="font-size:1.8rem;color:var(--lacivert)">#{{ kayit.pk }}</div></div></div>
+      <div class="col-sm-5"><div class="bilgi-kutu"><div class="small text-soluk">İlgili birim</div><div class="fw-700 mt-2">{{ kayit.birim.birim_adi }}</div></div></div>
+      <div class="col-sm-3"><div class="bilgi-kutu"><div class="small text-soluk">Durum</div><div class="mt-2">{% durum_rozet kayit.durum %}</div></div></div>
+    </div>
+    {% if not yeni %}
+    <div class="uyari-kutu text-start mb-3"><b style="color:#e0a020">i</b>&nbsp; Bu sorun daha önce başka vatandaşlar tarafından da bildirilmişti. Bildiriminiz mevcut kayda eklendi, bu soruna yapılan bildirim sayısı <b>{{ kayit.bildirim_sayisi }}</b> oldu ve kaydın önceliği artırıldı.</div>
+    {% endif %}
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+      <a class="btn btn-outline-dark" href="{% url 'yeni_bildirim' %}">+ Yeni Bildirim</a>
+      <a class="btn btn-primary" href="{% url 'bildirim_detay' kayit.pk %}">Bildirimlerime Git →</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

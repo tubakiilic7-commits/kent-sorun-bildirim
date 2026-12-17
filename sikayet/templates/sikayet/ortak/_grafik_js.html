@@ -1,0 +1,11 @@
+{% load static %}
+{{ seri|json_script:"seri" }}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script>
+const seri=JSON.parse(document.getElementById('seri').textContent);
+Chart.defaults.font.family='Poppins, sans-serif';
+new Chart(document.getElementById('haftalik'),{type:'line',data:{labels:seri.etiketler,datasets:[
+  {label:'Gelen',data:seri.gelen,borderColor:'#26408f',backgroundColor:'#26408f',tension:.3},
+  {label:'Çözülen',data:seri.cozulen,borderColor:'#22b14c',backgroundColor:'#22b14c',tension:.3}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'start',labels:{boxWidth:10}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>

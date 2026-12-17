@@ -1,0 +1,12 @@
+<form class="d-flex flex-wrap gap-2 align-items-center no-print" method="get">
+  <input type="date" name="bas" value="{{ bas|date:'Y-m-d' }}" class="form-control form-control-sm w-auto" aria-label="Başlangıç">
+  <span>–</span>
+  <input type="date" name="bit" value="{{ bit|date:'Y-m-d' }}" class="form-control form-control-sm w-auto" aria-label="Bitiş">
+  {% if tum_birimler %}<select name="birim" class="form-select form-select-sm w-auto"><option value="">Birim: Tümü</option>{% for b in tum_birimler %}<option value="{{ b.pk }}" {% if birim_id == b.pk|stringformat:"s" %}selected{% endif %}>{{ b.birim_adi }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn btn-outline-dark btn-sm">Uygula</button>
+  <div class="dropdown"><button type="button" class="btn btn-primary btn-sm" data-bs-toggle="dropdown">⬇ Excel / PDF</button>
+    <div class="dropdown-menu dropdown-menu-end">
+      <a class="dropdown-item" href="?bas={{ bas|date:'Y-m-d' }}&bit={{ bit|date:'Y-m-d' }}{% if birim_id %}&birim={{ birim_id }}{% endif %}&bicim=csv">Excel (CSV) olarak indir</a>
+      <button type="button" class="dropdown-item" onclick="window.print()">PDF olarak yazdır</button>
+    </div></div>
+</form>

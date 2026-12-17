@@ -1,0 +1,26 @@
+{% extends "sikayet/birim/base.html" %}
+{% block baslik %}Saha Ekipleri · Kent Sorun Bildirim{% endblock %}
+{% block icerik %}
+<main class="icerik">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><h1 class="sayfa-baslik">Saha Ekipleri</h1><div class="sayfa-alt">{{ user.birim.birim_adi }}'ne bağlı ekiplerin anlık durumu</div></div>
+    <div class="d-flex gap-2"><div class="sayac-kutu"><b class="text-success">{{ sayac.musait }}</b>Müsait</div><div class="sayac-kutu"><b class="text-danger">{{ sayac.gorevde }}</b>Görevde</div><div class="sayac-kutu"><b>{{ sayac.izinli }}</b>İzinli</div></div>
+  </div>
+  <div class="ekip-kartlari">
+    {% for k in kartlar %}
+    <div class="kart">
+      <div class="d-flex justify-content-between"><div><div class="fw-700">{{ k.ekip.ekip_adi }}</div><div class="small text-soluk">{{ k.uye_sayisi }} kişi · {{ k.ekip.arac_plakasi|default:"araç yok" }}</div></div>
+        <span class="rozet rozet-{{ k.durum }} align-self-start">{% if k.durum == 'musait' %}Müsait{% elif k.durum == 'gorevde' %}Görevde{% else %}İzinli{% endif %}</span></div>
+      <div class="small my-3">Şu anki görev: {% if k.aktif_gorev %}<b>#{{ k.aktif_gorev.kayit_id }} {{ k.aktif_gorev.kayit.adres|truncatechars:28 }}</b>{% else %}<b>—</b>{% endif %}</div>
+      <div class="row g-2 mb-3"><div class="col-6"><div class="mini-istatistik">Bu hafta tamamlanan<b>{{ k.bu_hafta }}</b></div></div><div class="col-6"><div class="mini-istatistik">Ort. çözüm süresi<b>{% if k.ort_saat is not None %}{{ k.ort_saat }} sa{% else %}—{% endif %}</b></div></div></div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-dark btn-sm flex-fill" href="{% url 'ekip_gecmis' k.ekip.pk %}">Görev geçmişi</a>
+        {% if k.durum == 'musait' %}<a class="btn btn-primary btn-sm flex-fill" href="{% url 'is_listesi' %}?durum=birimde">Görev ata</a>
+        {% elif k.aktif_gorev %}<a class="btn btn-primary btn-sm flex-fill" href="{% url 'harita' %}?durum=tumu&odak={{ k.aktif_gorev.kayit_id }}">Haritada gör</a>{% endif %}
+      </div>
+      <form method="post" action="{% url 'ekip_izin' k.ekip.pk %}" class="mt-2 text-end">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-soluk">{% if k.ekip.musaitlik_durumu %}İzinli olarak işaretle{% else %}Göreve hazır olarak işaretle{% endif %}</button></form>
+    </div>
+    {% empty %}<p>Bu birime bağlı saha ekibi yok. Ekipler sistem yöneticisi tarafından tanımlanır.</p>{% endfor %}
+  </div>
+</main>
+{% endblock %}

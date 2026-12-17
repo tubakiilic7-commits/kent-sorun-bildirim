@@ -1,0 +1,11 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% block baslik %}Kategori Tanımları{% endblock %}
+{% block icerik %}
+{% include "sikayet/yonetim/_ust.html" with sayfa="Kategori Tanımları" alt="Vatandaşın seçebileceği sorun kategorileri ve öneri için anahtar kelimeler" yeni_etiket="Yeni Kategori" %}
+<div class="tanim-duzen">
+  <div class="kart table-responsive"><table class="tablo">
+    <thead><tr><th>Kategori</th><th>Sorumlu birim</th><th>Risk düzeyi</th><th class="text-center">Açık kayıt</th><th>Durum</th><th></th></tr></thead>
+    <tbody>{% for k in liste %}<tr class="{% if nesne.pk == k.pk %}secili{% endif %}"><td class="fw-600">{{ k.kategori_adi }}</td><td>{{ k.birim.birim_adi }}</td><td><span class="rozet rozet-{{ k.risk_duzeyi }}">{{ k.get_risk_duzeyi_display }}</span></td><td class="text-center">{{ k.acik }}</td><td><span class="rozet rozet-{% if k.aktif %}aktif{% else %}pasif{% endif %}">{% if k.aktif %}Aktif{% else %}Pasif{% endif %}</span></td><td><a class="incele" href="?duzenle={{ k.pk }}">Düzenle</a></td></tr>{% empty %}<tr><td colspan="6" class="text-soluk">Kayıt yok.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "sikayet/yonetim/_form_panel.html" with baslik="Kategori" %}
+</div>
+{% endblock %}

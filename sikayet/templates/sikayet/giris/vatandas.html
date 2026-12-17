@@ -1,0 +1,27 @@
+{% extends "sikayet/giris/base_giris.html" %}
+{% block baslik %}Sisteme Giriş · Kent Sorun Bildirim{% endblock %}
+{% block sol %}
+<h1>Şehrimizdeki sorunu birkaç adımda bildirin.</h1>
+<p>Çukur, arızalı aydınlatma, su kaçağı, çöp ve park sorunlarını konum ve fotoğrafla bildirin; çözüm sürecini adım adım takip edin.</p>
+<div class="adimlar"><div><b>1</b>Konumu işaretle</div><div><b>2</b>Fotoğraf ekle</div><div><b>3</b>Durumu takip et</div></div>
+{% endblock %}
+{% block sag %}
+<h2>Sisteme Giriş</h2>
+<p class="text-soluk mb-4">Bildirim açmak ve takip etmek için bilgilerinizi girin.</p>
+{% include "sikayet/giris/_hatalar.html" %}
+<form method="post" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6"><label for="ad">Ad</label><input id="ad" name="ad" class="form-control {% if form.ad.errors %}is-invalid{% endif %}" value="{{ form.ad.value|default:'' }}" autocomplete="given-name" required>{% for e in form.ad.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+    <div class="col-sm-6"><label for="soyad">Soyad</label><input id="soyad" name="soyad" class="form-control {% if form.soyad.errors %}is-invalid{% endif %}" value="{{ form.soyad.value|default:'' }}" autocomplete="family-name" required>{% for e in form.soyad.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+  </div>
+  <div class="mb-4"><label for="iletisim">Telefon numarası veya e-posta</label><input id="iletisim" name="iletisim" class="form-control {% if form.iletisim.errors %}is-invalid{% endif %}" value="{{ form.iletisim.value|default:'' }}" placeholder="05XX XXX XX XX" autocomplete="tel" required>{% for e in form.iletisim.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+  <div class="form-check mb-4">
+    <input class="form-check-input {% if form.kvkk.errors %}is-invalid{% endif %}" type="checkbox" name="kvkk" id="kvkk" {% if form.kvkk.value %}checked{% endif %}>
+    <label class="form-check-label small fw-600" for="kvkk"><a href="{% url 'kvkk' %}" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum, kişisel verilerimin bildirim sürecinde işlenmesini kabul ediyorum.</label>
+    {% for e in form.kvkk.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+  <button class="btn btn-primary w-100">Doğrulama Kodu Gönder</button>
+</form>
+<p class="text-center small mt-4">Belediye personeli misiniz? <a class="fw-700" href="{% url 'personel_giris' %}">Personel Girişi</a></p>
+{% endblock %}

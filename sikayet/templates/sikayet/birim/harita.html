@@ -1,0 +1,51 @@
+{% extends "sikayet/birim/base.html" %}
+{% load static %}
+{% block baslik %}Harita · Kent Sorun Bildirim{% endblock %}
+{% block ek_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block icerik %}
+<div class="harita-duzen">
+  <div class="harita-alani">
+    <div id="harita"></div>
+    <form class="harita-filtre" method="get">
+      <input type="search" id="ara" class="form-control form-control-sm" placeholder="🔍 Kayıt no veya adres..." style="width:210px">
+      <select name="kategori" class="form-select form-select-sm w-auto" onchange="this.form.submit()"><option value="">Kategori ▾</option>{% for k in kategoriler %}<option value="{{ k.pk }}" {% if kategori_id == k.pk|stringformat:"s" %}selected{% endif %}>{{ k.kategori_adi }}</option>{% endfor %}</select>
+      <select name="durum" class="form-select form-select-sm w-auto" onchange="this.form.submit()"><option value="acik" {% if durum == 'acik' %}selected{% endif %}>Açık kayıtlar</option>{% for kod, ad in durumlar %}<option value="{{ kod }}" {% if durum == kod %}selected{% endif %}>{{ ad }}</option>{% endfor %}<option value="tumu" {% if durum == 'tumu' %}selected{% endif %}>Tümü</option></select>
+    </form>
+    <div class="lejant"><b>Aciliyet:</b><span><i class="bg-cok-acil"></i>Çok acil (75+)</span><span><i class="bg-acil"></i>Acil (50–74)</span><span><i class="bg-normal"></i>Normal (&lt;50)</span><span><i class="bg-atandi"></i>Ekip atandı</span></div>
+  </div>
+  <aside class="harita-liste">
+    <h2 class="h5 fw-700 mb-0">Haritadaki kayıtlar</h2><div class="small text-soluk mb-3">{{ noktalar|length }} kayıt · {{ user.birim.birim_adi }}</div>
+    <div id="liste"></div>
+  </aside>
+</div>
+{{ noktalar|json_script:"noktalar" }}
+{% endblock %}
+{% block js %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+const RENK={'cok-acil':'#e11d1d','acil':'#f59e0b','normal':'#2e7d32','atandi':'#7b3fb5'};
+const noktalar=JSON.parse(document.getElementById('noktalar').textContent);
+const harita=L.map('harita').setView([37.7765,29.0864],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap katkıcıları'}).addTo(harita);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isaretler={};
+noktalar.forEach(n=>{
+  const ikon=L.divIcon({className:'',iconSize:[40,44],iconAnchor:[20,34],popupAnchor:[0,-30],
+    html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="pin" style="background:${RENK[n.sinif]}"></div><div class="pin-etiket">#${n.id}</div></div>`});
+  const m=L.marker([n.enlem,n.boylam],{icon:ikon}).addTo(harita);
+  m.bindPopup(`<div style="min-width:220px"><b>#${n.id} · ${esc(n.kategori)}</b><div class="small text-soluk">${esc(n.adres)} · ${n.bildirim} bildirim</div>
+    <div class="my-2"><span class="rozet" style="background:${RENK[n.sinif]};color:#fff">Aciliyet ${n.aciliyet}</span> <span class="rozet rozet-${n.durum_kod}">${esc(n.durum)}</span></div>
+    <div class="d-flex gap-2 align-items-center">${n.foto?`<img src="${esc(n.foto)}" style="width:90px;height:56px;object-fit:cover;border-radius:8px">`:''}<a class="btn btn-primary btn-sm" style="color:#fff" href="${n.url}">İncele →</a></div></div>`);
+  isaretler[n.id]=m;
+});
+if(noktalar.length) harita.fitBounds(noktalar.map(n=>[n.enlem,n.boylam]),{padding:[40,40],maxZoom:16});
+function listeCiz(filtre=''){
+  const f=filtre.toLowerCase().replace('#','');
+  document.getElementById('liste').innerHTML=noktalar.filter(n=>!f||String(n.id).includes(f)||(n.adres||'').toLowerCase().includes(f)||n.kategori.toLowerCase().includes(f)).map(n=>
+    `<a class="harita-kart" style="border-color:${RENK[n.sinif]}" href="#" data-id="${n.id}"><div class="d-flex justify-content-between"><b>#${n.id}</b><b style="color:${RENK[n.sinif]};font-size:1.1rem">${n.aciliyet}</b></div>${esc(n.kategori)}<div class="text-soluk small">${esc(n.adres)}</div></a>`).join('')||'<p class="small text-soluk">Kayıt yok.</p>';
+  document.querySelectorAll('.harita-kart').forEach(a=>a.onclick=e=>{e.preventDefault();const m=isaretler[a.dataset.id];harita.setView(m.getLatLng(),17);m.openPopup();});
+}
+listeCiz(); document.getElementById('ara').addEventListener('input',e=>listeCiz(e.target.value));
+const odak="{{ odak|escapejs }}"; if(odak&&isaretler[odak]){harita.setView(isaretler[odak].getLatLng(),17);isaretler[odak].openPopup();}
+</script>
+{% endblock %}

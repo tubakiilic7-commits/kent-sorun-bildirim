@@ -1,0 +1,62 @@
+{% extends "sikayet/vatandas/base.html" %}
+{% load sikayet_ekstra %}
+{% block baslik %}Bildirimlerim · Kent Sorun Bildirim{% endblock %}
+{% block icerik %}
+<div class="row g-0">
+  <aside class="col-lg-4 col-xl-3 bildirim-listesi">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 fw-700 m-0">Bildirimlerim</h1><a class="btn btn-primary btn-sm" href="{% url 'yeni_bildirim' %}">+ Yeni</a></div>
+    <div class="d-flex gap-2 mb-3 flex-wrap">
+      <a class="sekme-hap {% if filtre == 'tumu' %}aktif{% endif %}" href="?f=tumu">Tümü({{ sayi_tumu }})</a>
+      <a class="sekme-hap {% if filtre == 'acik' %}aktif{% endif %}" href="?f=acik">Açık({{ sayi_acik }})</a>
+      <a class="sekme-hap {% if filtre == 'cozulen' %}aktif{% endif %}" href="?f=cozulen">Çözülen({{ sayi_cozulen }})</a>
+    </div>
+    {% for k in liste %}
+    <a class="bildirim-oge {% if secili and secili.pk == k.pk %}secili{% endif %}" href="{% url 'bildirim_detay' k.pk %}?f={{ filtre }}">
+      {% with b=k.ilk_bildirim %}{% if b.fotograf %}<img src="{{ b.fotograf.url }}" alt="">{% endif %}{% endwith %}
+      <div class="flex-grow-1 small"><div class="d-flex justify-content-between gap-2"><span>#{{ k.pk }}</span>{% durum_rozet k.durum %}</div>
+        <div class="fw-600">{{ k.kategori.kategori_adi }}</div><div class="d-flex justify-content-between text-soluk"><span class="text-truncate">{{ k.adres|truncatechars:24 }}</span><span>{{ k.olusturma_tarihi|gun_kisa }}</span></div></div>
+    </a>
+    {% empty %}<p class="small">Henüz bildiriminiz yok.</p>{% endfor %}
+  </aside>
+  <main class="col-lg-8 col-xl-9 p-3 p-lg-4">
+    {% if secili %}
+    <div class="kart">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div><div class="small text-soluk">Kayıt #{{ secili.pk }} · {{ secili.birim.birim_adi }}</div>
+          <h2 class="fw-700 h4 mt-2 mb-1">{{ secili.kategori.kategori_adi }}</h2>
+          <div class="small text-soluk">{{ secili.adres }}.{% if secili.bildirim_sayisi > 1 %} Bu soruna {{ secili.bildirim_sayisi }} vatandaş bildirim yaptı.{% endif %}</div></div>
+        {% durum_rozet secili.durum %}
+      </div>
+      <div class="zaman">
+        {% for a in adimlar %}<div class="{% if a.tamam %}tamam{% endif %}"><i>✓</i><b>{{ a.etiket }}</b><span class="text-soluk">{{ a.tarih|tarih_kisa }}</span></div>{% endfor %}
+      </div>
+      {% if red %}<div class="alert alert-secondary small"><b>{{ red.islem_turu }}:</b> {{ red.aciklama }}</div>{% endif %}
+      <div class="row g-4">
+        <div class="col-md-6"><div class="small text-soluk mb-1">Sizin fotoğrafınız</div>{% if benim_bildirimim.fotograf %}<img class="img-fluid rounded-3" style="max-height:240px;object-fit:cover;width:100%" src="{{ benim_bildirimim.fotograf.url }}" alt="Bildirim fotoğrafı">{% endif %}
+          <p class="small mt-2 mb-0">“{{ benim_bildirimim.aciklama }}”</p></div>
+        <div class="col-md-6"><div class="small text-soluk mb-1">Çözüm fotoğrafı (saha ekibi)</div>
+          {% if cozum_gorevi.cozum_fotografi %}<img class="img-fluid rounded-3" style="max-height:240px;object-fit:cover;width:100%" src="{{ cozum_gorevi.cozum_fotografi.url }}" alt="Çözüm fotoğrafı">{% else %}<div class="bg-light rounded-3 d-flex align-items-center justify-content-center text-soluk small" style="height:200px">Sorun çözüldüğünde burada görünecek</div>{% endif %}</div>
+      </div>
+      {% if cozum_gorevi.cozum_notu %}<div class="bg-light rounded-4 p-3 mt-4 small"><b>Saha ekibi notu:</b> {{ cozum_gorevi.cozum_notu }} <span class="text-soluk">({{ cozum_gorevi.ekip.ekip_adi }} · {{ cozum_gorevi.tamamlanma_tarihi|tarih_kisa }})</span></div>{% endif %}
+      {% if puanlanabilir %}
+      <div class="puan-kutu mt-4">
+        {% if degerlendirme %}
+          <b>Hizmeti değerlendirdiniz:</b> <span style="color:#f5b301;font-size:1.3rem">{% for i in "12345" %}{% if forloop.counter <= degerlendirme.puan %}★{% else %}☆{% endif %}{% endfor %}</span>
+          {% if degerlendirme.yorum %}<div class="small">“{{ degerlendirme.yorum }}”</div>{% endif %}
+        {% else %}
+        <form method="post" action="{% url 'puanla' secili.pk %}" class="row g-3 align-items-center">{% csrf_token %}
+          <div class="col-md-5"><b>Hizmeti Değerlendirin</b><div class="small text-soluk">Puanınız birimin hizmet kalitesini ölçmek için kullanılır.</div>
+            <div class="yildizlar mt-1">{% for i in "54321" %}<input type="radio" name="puan" id="y{{ i }}" value="{{ i }}" required><label for="y{{ i }}" title="{{ i }}">★</label>{% endfor %}</div></div>
+          <div class="col-md-5"><textarea name="yorum" class="form-control" rows="2" maxlength="500" placeholder="Yorum (isteğe bağlı)"></textarea></div>
+          <div class="col-md-2"><button class="btn btn-success w-100 rounded-pill">Puanı Gönder</button></div>
+        </form>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="kart text-center p-5"><p>Henüz bildiriminiz bulunmuyor.</p><a class="btn btn-primary" href="{% url 'yeni_bildirim' %}">İlk bildiriminizi oluşturun</a></div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

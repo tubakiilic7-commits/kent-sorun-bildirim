@@ -1,0 +1,5 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div><h1 class="sayfa-baslik">{{ sayfa }}</h1><div class="sayfa-alt">{{ alt }}</div></div>
+  <form class="d-flex gap-2" method="get">{% if rol %}<input type="hidden" name="rol" value="{{ rol }}">{% endif %}<input type="search" name="q" value="{{ q }}" class="form-control form-control-sm rounded-pill" placeholder="🔍 Ara..." style="width:200px">
+  {% if yeni_etiket %}<a class="btn btn-primary btn-sm" href="?yeni=1">+ {{ yeni_etiket }}</a>{% endif %}</form>
+</div>

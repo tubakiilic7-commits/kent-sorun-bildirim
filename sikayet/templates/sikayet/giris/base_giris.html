@@ -1,0 +1,11 @@
+{% extends "sikayet/base.html" %}
+{% block govde %}
+<div class="giris-sayfa">
+  <section class="giris-sol">
+    <a class="logo" href="{% url 'giris' %}">{% include "sikayet/ortak/logo.svg.html" %}Kent Sorun Bildirim</a>
+    <div class="orta">{% block sol %}{% endblock %}</div>
+    <div class="giris-ok" aria-hidden="true"><span>→</span></div>
+  </section>
+  <section class="giris-sag"><div class="giris-form">{% block sag %}{% endblock %}</div></section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<header class="ust-menu">
+  <a class="logo" href="{% url 'yonlendir' %}">{% include "sikayet/ortak/logo.svg.html" %}<span>Kent Sorun Bildirim</span></a>
+  <nav>{% for etiket, ad, anahtar in menu %}<a href="{% url ad %}" class="{% if aktif == anahtar %}aktif{% endif %}">{{ etiket }}</a>{% endfor %}</nav>
+  <div class="kullanici">
+    {% if alt_baslik %}<span class="isim">{{ alt_baslik }}</span>{% endif %}
+    <div class="dropdown">
+      <button class="avatar" data-bs-toggle="dropdown" aria-label="Hesap">{% include "sikayet/ortak/avatar.svg.html" %}</button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <span class="dropdown-item-text fw-600">{{ user.get_full_name|default:user.username }}</span>
+        <span class="dropdown-item-text small text-soluk">{{ user.get_rol_display }}</span>
+        <div class="dropdown-divider"></div>
+        <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="dropdown-item">Çıkış yap</button></form>
+      </div>
+    </div>
+  </div>
+</header>

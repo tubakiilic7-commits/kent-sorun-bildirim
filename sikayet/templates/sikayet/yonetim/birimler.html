@@ -1,0 +1,11 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% block baslik %}Birim Tanımları{% endblock %}
+{% block icerik %}
+{% include "sikayet/yonetim/_ust.html" with sayfa="Birim Tanımları" alt="Bildirimlerin yönlendirildiği belediye birimleri" yeni_etiket="Yeni Birim" %}
+<div class="tanim-duzen">
+  <div class="kart table-responsive"><table class="tablo">
+    <thead><tr><th>Birim</th><th>Birim yöneticisi</th><th>Telefon</th><th class="text-center">Saha ekibi</th><th class="text-center">Kategori</th><th></th></tr></thead>
+    <tbody>{% for b in liste %}<tr class="{% if nesne.pk == b.pk %}secili{% endif %}"><td class="fw-600">{{ b.birim_adi }}</td><td>{{ b.yonetici.get_full_name|default:"—" }}</td><td>{{ b.telefon|default:"—" }}</td><td class="text-center">{{ b.ekip_sayisi }}</td><td class="text-center">{{ b.kategori_sayisi }}</td><td><a class="incele" href="?duzenle={{ b.pk }}">Düzenle</a></td></tr>{% endfor %}</tbody></table></div>
+  {% include "sikayet/yonetim/_form_panel.html" with baslik="Birim" %}
+</div>
+{% endblock %}

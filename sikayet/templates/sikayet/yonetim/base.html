@@ -1,0 +1,17 @@
+{% extends "sikayet/base.html" %}
+{% block govde %}
+<header class="ust-menu">
+  <a class="logo" href="{% url 'yonetim_raporlar' %}">{% include "sikayet/ortak/logo.svg.html" %}<span>Kent Sorun Bildirim</span></a>
+  <nav></nav>
+  <div class="kullanici"><span class="isim">Sistem Yöneticisi · {{ user.get_full_name }}</span>
+    <div class="dropdown"><button class="avatar" data-bs-toggle="dropdown" aria-label="Hesap">{% include "sikayet/ortak/avatar.svg.html" %}</button>
+      <div class="dropdown-menu dropdown-menu-end"><form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="dropdown-item">Çıkış yap</button></form></div></div>
+  </div>
+</header>
+<div class="yonetim-govde">
+  <aside class="yan-menu">
+    {% for etiket, ad, anahtar, ikon in YONETIM_MENU %}<a href="{% url ad %}" class="{% if aktif == anahtar %}aktif{% endif %}"><span>{{ ikon }}</span>{{ etiket }}</a>{% endfor %}
+  </aside>
+  <main class="yonetim-icerik">{% block icerik %}{% endblock %}</main>
+</div>
+{% endblock %}

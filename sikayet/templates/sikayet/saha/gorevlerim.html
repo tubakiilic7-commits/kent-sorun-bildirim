@@ -1,0 +1,27 @@
+{% extends "sikayet/saha/base.html" %}
+{% load sikayet_ekstra %}
+{% block baslik %}Görevlerim · Kent Sorun Bildirim{% endblock %}
+{% block icerik %}
+<header class="saha-ust"><h1>Görevlerim</h1>
+  <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="small" style="font-size:.85rem">Çıkış</button></form></header>
+<div class="p-3">
+  <div class="d-flex gap-2 mb-3">
+    <a class="sekme-hap {% if sekme != 'tamamlanan' %}aktif{% endif %}" href="?sekme=aktif">Aktif ({{ sayi_aktif }})</a>
+    <a class="sekme-hap {% if sekme == 'tamamlanan' %}aktif{% endif %}" href="?sekme=tamamlanan">Tamamlanan ({{ sayi_tamamlanan }})</a>
+  </div>
+  {% if ekip %}
+  <div class="saha-kart d-flex justify-content-between align-items-center" style="border-color:#888">
+    <div><div class="fw-700">{{ ekip.ekip_adi }}</div><div class="small text-soluk">{{ ekip.birim.birim_adi }}</div></div>
+    {% with d=ekip.anlik_durum %}<span class="rozet rozet-{{ d }}">{% if d == 'musait' %}Müsait{% elif d == 'gorevde' %}Görevde{% else %}İzinli{% endif %}</span>{% endwith %}
+  </div>
+  {% else %}<div class="alert alert-warning">Hesabınız bir saha ekibine bağlı değil. Bilgi işlem birimine başvurun.</div>{% endif %}
+  {% for g in liste %}
+  <a class="saha-kart {{ g.kayit.aciliyet_sinifi }}" href="{% url 'gorev_detay' g.pk %}">
+    <div class="d-flex justify-content-between align-items-start gap-2"><div class="fw-700 fs-5">{{ g.kayit.kategori.kategori_adi }}</div>
+      <span class="rozet {% if g.gorev_durumu == 'devam' %}rozet-birimde{% elif g.gorev_durumu == 'tamamlandi' %}rozet-cozuldu{% else %}rozet-atandi{% endif %}">{{ g.get_gorev_durumu_display }}</span></div>
+    <div class="d-flex justify-content-between small"><span class="text-soluk">#{{ g.kayit_id }} {{ g.kayit.adres|truncatechars:30 }}</span>
+      {% if sekme == 'tamamlanan' %}<span class="text-soluk">{{ g.tamamlanma_tarihi|tarih_kisa }}</span>{% else %}<b class="renk-{{ g.kayit.aciliyet_sinifi }}">Aciliyet {{ g.kayit.aciliyet_puani|floatformat:0 }}</b>{% endif %}</div>
+  </a>
+  {% empty %}<p class="text-center text-soluk my-5">{% if sekme == 'tamamlanan' %}Henüz tamamlanan görev yok.{% else %}Şu an atanmış görev yok. 👍{% endif %}</p>{% endfor %}
+</div>
+{% endblock %}

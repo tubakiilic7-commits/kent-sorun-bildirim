@@ -1,0 +1,40 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% load sikayet_ekstra %}
+{% block baslik %}Ayarlar{% endblock %}
+{% block icerik %}
+<h1 class="sayfa-baslik">Ayarlar</h1>
+<div class="sayfa-alt mb-4">Aciliyet puanı, çözüm süreleri ve mükerrer kontrol kuralları</div>
+{% if form.errors %}<div class="alert alert-danger">{% for alan in form %}{% for e in alan.errors %}<div>{{ alan.label }}: {{ e }}</div>{% endfor %}{% endfor %}</div>{% endif %}
+<form method="post">{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="kart h-100">
+    <div class="kart-baslik">Aciliyet puanı kuralları</div>
+    <p class="small text-soluk">Aciliyet (0–100) = kategori önemi (%50, en fazla 50 puan) + bildirim sayısı (%50, en fazla 50 puan)</p>
+    <div class="ayar-satir"><span>Yüksek riskli kategori</span>{{ form.yuksek_risk_puani }}</div>
+    <div class="ayar-satir"><span>Diğer (normal) kategoriler</span>{{ form.normal_risk_puani }}</div>
+    <div class="ayar-satir"><span>Her bildirim için <span class="small text-soluk">(toplam en fazla 50)</span></span>{{ form.bildirim_basina_puan }}</div>
+  </div></div>
+  <div class="col-lg-6"><div class="kart h-100">
+    <div class="kart-baslik">Öncelik ve çözüm süreleri (SLA)</div>
+    <div class="ayar-satir"><span><span class="rozet rozet-acil-cok-acil">Çok Acil</span> 75 puan ve üzeri (saat)</span>{{ form.sla_cok_acil_saat }}</div>
+    <div class="ayar-satir"><span><span class="rozet rozet-acil-acil">Acil</span> 50 – 74 puan (saat)</span>{{ form.sla_acil_saat }}</div>
+    <div class="ayar-satir"><span><span class="rozet rozet-acil-normal">Normal</span> 50 puanın altı (saat)</span>{{ form.sla_normal_saat }}</div>
+    <div class="kart-baslik mt-4">Mükerrer bildirim kontrolü</div>
+    <div class="ayar-satir"><span>Aynı sorun sayılacak mesafe (metre)</span>{{ form.mukerrer_mesafe_m }}</div>
+    <div class="ayar-satir"><span>Yalnızca aynı kategoride ve açık kayıtlar <span class="small text-soluk">(zaman sınırı yok)</span></span><span class="rozet rozet-aktif">Her zaman</span></div>
+  </div></div>
+  <div class="col-lg-6"><div class="kart h-100">
+    <div class="kart-baslik">Bildirim ayarları</div>
+    <div class="ayar-satir"><span>Durum değişince vatandaşa SMS gönder</span><div class="form-check form-switch m-0">{{ form.sms_gonder }}</div></div>
+    <div class="ayar-satir"><span>Durum değişince vatandaşa e-posta gönder</span><div class="form-check form-switch m-0">{{ form.eposta_gonder }}</div></div>
+    <div class="ayar-satir"><span>Süresi aşan kayıtları birim yöneticisine bildir</span><div class="form-check form-switch m-0">{{ form.sure_asimi_bildir }}</div></div>
+  </div></div>
+  <div class="col-lg-6"><div class="kart h-100">
+    <div class="kart-baslik">Yedekleme</div>
+    <div class="ayar-satir"><span>Tüm verilerin yedeğini indir (JSON)</span><a class="btn btn-outline-dark btn-sm" href="{% url 'yedek_indir' %}">⬇ Yedeği indir</a></div>
+    <p class="small text-soluk mt-2">Son yedek: {% if son_yedek %}{{ son_yedek.tarih|tarih_kisa }} · {{ son_yedek.kullanici.get_full_name }} ✓{% else %}henüz alınmadı{% endif %}</p>
+    <div class="text-end mt-3"><button class="btn btn-primary">Ayarları Kaydet</button></div>
+  </div></div>
+</div>
+</form>
+{% endblock %}

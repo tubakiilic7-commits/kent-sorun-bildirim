@@ -1,0 +1,15 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% block baslik %}Kullanıcılar{% endblock %}
+{% block icerik %}
+{% include "sikayet/yonetim/_ust.html" with sayfa="Kullanıcılar" alt="Belediye personeli hesapları ve rolleri" yeni_etiket="Yeni Kullanıcı" %}
+<div class="mb-3">
+  <a class="sekme-hap {% if not rol %}aktif{% endif %}" href="?">Personel ({{ personel_sayisi }})</a>
+  {% for kod, ad in roller %}<a class="sekme-hap {% if rol == kod %}aktif{% endif %}" href="?rol={{ kod }}">{{ ad }} ({% for k, v in sayilar.items %}{% if k == kod %}{{ v }}{% endif %}{% endfor %})</a>{% endfor %}
+</div>
+<div class="tanim-duzen">
+  <div class="kart table-responsive"><table class="tablo">
+    <thead><tr><th>Ad soyad</th><th>Giriş e-postası / iletişim</th><th>Rol</th><th>Birim / Ekip</th><th>Durum</th><th></th></tr></thead>
+    <tbody>{% for u in liste|slice:":300" %}<tr class="{% if nesne.pk == u.pk %}secili{% endif %}"><td class="fw-600">{{ u.get_full_name|default:"—" }}</td><td class="small">{% if u.rol == 'vatandas' %}{{ u.iletisim }}{% else %}{{ u.email|default:u.username }}{% endif %}</td><td><span class="rozet rol-{{ u.rol }}">{{ u.get_rol_display }}</span></td><td class="small">{{ u.birim.birim_adi|default:"—" }}{% if u.ekip %} · {{ u.ekip.ekip_adi }}{% endif %}</td><td><span class="rozet rozet-{% if u.is_active %}aktif{% else %}pasif{% endif %}">{% if u.is_active %}Aktif{% else %}Pasif{% endif %}</span></td><td><a class="incele" href="?{% if rol %}rol={{ rol }}&{% endif %}duzenle={{ u.pk }}">Düzenle</a></td></tr>{% empty %}<tr><td colspan="6" class="text-soluk">Kayıt yok.</td></tr>{% endfor %}</tbody></table></div>
+  {% include "sikayet/yonetim/_form_panel.html" with baslik="Kullanıcı" %}
+</div>
+{% endblock %}

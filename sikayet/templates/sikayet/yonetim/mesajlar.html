@@ -1,0 +1,10 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% load sikayet_ekstra %}
+{% block baslik %}Giden SMS / E-posta{% endblock %}
+{% block icerik %}
+<h1 class="sayfa-baslik">Giden SMS / E-posta</h1>
+<div class="sayfa-alt mb-3">SMS ve e-posta sağlayıcısı henüz bağlı değil. Sistem vatandaşa gidecek mesajları (giriş kodları dahil) burada kaydeder.</div>
+<div class="kart table-responsive"><table class="tablo">
+  <thead><tr><th>Tarih</th><th>Kanal</th><th>Alıcı</th><th>Mesaj</th></tr></thead>
+  <tbody>{% for m in liste %}<tr><td class="text-nowrap">{{ m.tarih|tarih_kisa }}</td><td>{{ m.get_kanal_display }}</td><td>{{ m.alici }}</td><td class="small">{{ m.metin }}</td></tr>{% empty %}<tr><td colspan="4" class="text-soluk">Henüz mesaj yok.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

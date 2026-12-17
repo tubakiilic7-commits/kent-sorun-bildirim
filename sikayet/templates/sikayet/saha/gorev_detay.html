@@ -1,0 +1,57 @@
+{% extends "sikayet/saha/base.html" %}
+{% load static sikayet_ekstra %}
+{% block baslik %}Görev #{{ kayit.pk }} · Kent Sorun Bildirim{% endblock %}
+{% block ek_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block icerik %}
+<header class="saha-ust"><a href="{% url 'gorevlerim' %}" aria-label="Geri">←</a><h1>Görev #{{ kayit.pk }}</h1></header>
+<div class="p-3">
+  <div class="saha-kutu">
+    <div class="fw-700 fs-5">{{ kayit.kategori.kategori_adi }}</div>
+    <div class="small text-soluk mb-2">{{ kayit.adres }} · {{ kayit.bildirim_sayisi }} bildirim · <span class="renk-{{ kayit.aciliyet_sinifi }} fw-600">Aciliyet {{ kayit.aciliyet_puani|floatformat:0 }}</span></div>
+    <div class="mini-harita mb-2" id="mini-harita" style="height:150px"></div>
+    <a class="btn btn-outline-dark w-100 rounded-pill fw-700" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ kayit.enlem|stringformat:'f' }},{{ kayit.boylam|stringformat:'f' }}">🧭 Yol Tarifi Al</a>
+  </div>
+  {% if ilk_bildirim %}<div class="saha-kutu"><div class="fw-700 mb-2">Vatandaş bildirimi</div>{% if ilk_bildirim.fotograf %}<img class="foto-kucuk mb-2" src="{{ ilk_bildirim.fotograf.url }}" alt="Vatandaş fotoğrafı">{% endif %}<div class="small">“{{ ilk_bildirim.aciklama }}”</div></div>{% endif %}
+  {% if gorev.gorev_durumu == 'tamamlandi' %}
+    <div class="saha-kutu"><div class="fw-700 mb-2">Çözüm ({{ gorev.tamamlanma_tarihi|tarih_kisa }})</div>{% if gorev.cozum_fotografi %}<img class="foto-kucuk mb-2" src="{{ gorev.cozum_fotografi.url }}" alt="Çözüm fotoğrafı">{% endif %}<div class="small">{{ gorev.cozum_notu }}</div></div>
+  {% else %}
+  {% if form.errors %}<div class="alert alert-danger py-2">{% for alan in form %}{% for e in alan.errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" id="kapat-form">{% csrf_token %}
+    <div class="saha-kutu">
+      <div class="fw-700 mb-2">📷 Çözüm Fotoğrafı</div>
+      <div class="d-flex gap-2">
+        <label class="foto-ekle" id="foto-kutu" style="width:110px;height:110px">{% if gorev.cozum_fotografi %}<img src="{{ gorev.cozum_fotografi.url }}" alt="">{% else %}<span>📷</span><span>Fotoğraf çek</span>{% endif %}
+          <input type="file" name="cozum_fotografi" id="cozum_fotografi" accept="image/*" capture="environment" hidden></label>
+        <textarea class="form-control" name="cozum_notu" id="cozum_notu" rows="4" maxlength="500" placeholder="Yapılan işlem notu...">{{ form.cozum_notu.value|default:gorev.cozum_notu }}</textarea>
+      </div>
+    </div>
+    <div class="saha-kutu">
+      <div class="fw-700 mb-2">Sorun tamamen giderildi mi?</div>
+      <div class="btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="tamamen" id="evet" value="evet" checked><label class="btn btn-outline-success" for="evet">✓ Evet</label>
+        <input type="radio" class="btn-check" name="tamamen" id="hayir" value="hayir"><label class="btn btn-outline-secondary" for="hayir">Hayır, devam</label>
+      </div>
+    </div>
+    <button class="btn-buyuk" id="kapat-btn">İŞİ KAPAT</button>
+    <div class="small text-soluk text-center mt-2" id="kapat-ipucu">İşi kapatmak için çözüm fotoğrafı ve not gereklidir.</div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block js %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+const p=[{{ kayit.enlem|stringformat:'f' }},{{ kayit.boylam|stringformat:'f' }}];
+const h=L.map('mini-harita',{zoomControl:false,attributionControl:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(h);L.marker(p).addTo(h);
+const form=document.getElementById('kapat-form');
+if(form){
+  const foto=document.getElementById('cozum_fotografi'),not=document.getElementById('cozum_notu'),btn=document.getElementById('kapat-btn'),ipucu=document.getElementById('kapat-ipucu');
+  const varOlanFoto={{ gorev.cozum_fotografi|yesno:"true,false" }};
+  function guncelle(){const evet=document.getElementById('evet').checked;const tamam=(foto.files.length>0||varOlanFoto)&&not.value.trim().length>0;
+    btn.textContent=evet?'İŞİ KAPAT':'KAYDET (DEVAM EDİYOR)';btn.disabled=evet&&!tamam;ipucu.style.display=evet&&!tamam?'':'none';}
+  foto.addEventListener('change',()=>{const k=document.getElementById('foto-kutu');k.querySelectorAll('span,img').forEach(x=>x.remove());if(foto.files[0]){const i=document.createElement('img');i.src=URL.createObjectURL(foto.files[0]);k.prepend(i);}guncelle();});
+  not.addEventListener('input',guncelle);document.querySelectorAll('input[name=tamamen]').forEach(r=>r.addEventListener('change',guncelle));
+  form.addEventListener('submit',()=>{btn.disabled=true;});guncelle();
+}
+</script>
+{% endblock %}

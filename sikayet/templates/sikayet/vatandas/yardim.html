@@ -1,0 +1,14 @@
+{% extends "sikayet/vatandas/base.html" %}
+{% block baslik %}Yardım · Kent Sorun Bildirim{% endblock %}
+{% block icerik %}
+<main class="icerik" style="max-width:900px">
+  <h1 class="sayfa-baslik mb-4">Yardım</h1>
+  <div class="accordion" id="sss">
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#s1">Nasıl bildirim yaparım?</button></h2><div id="s1" class="accordion-collapse collapse show" data-bs-parent="#sss"><div class="accordion-body">Telefon numaranız veya e-posta adresinizle giriş yapın. <b>Yeni Bildirim</b> ekranında sorunun yerini haritada işaretleyin, kısa bir açıklama yazın, bir fotoğraf ekleyin ve önerilen kategoriyi onaylayın ya da listeden seçin.</div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#s2">Aynı sorunu başkası bildirdiyse ne olur?</button></h2><div id="s2" class="accordion-collapse collapse" data-bs-parent="#sss"><div class="accordion-body">Aynı kategoride ve yaklaşık 50 metre içinde açık bir kayıt varsa bildiriminiz o kayda eklenir. Bildirim sayısı arttıkça kaydın önceliği yükselir, böylece sorun daha hızlı ele alınır.</div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#s3">Bildirimimin durumunu nasıl takip ederim?</button></h2><div id="s3" class="accordion-collapse collapse" data-bs-parent="#sss"><div class="accordion-body"><b>Bildirimlerim</b> ekranında her kaydın aşamalarını (Alındı → Birimde → Ekip Atandı → Çözüldü) görebilirsiniz. Durum değiştikçe size SMS veya e-posta ile bilgi verilir.</div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#s4">Öncelik nasıl belirleniyor?</button></h2><div id="s4" class="accordion-collapse collapse" data-bs-parent="#sss"><div class="accordion-body">Her kaydın 0–100 arası bir aciliyet puanı vardır. Puanın yarısı sorunun kategorisinin önemine, yarısı da o soruna yapılan bildirim sayısına göre hesaplanır.</div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#s5">Acil durumlarda ne yapmalıyım?</button></h2><div id="s5" class="accordion-collapse collapse" data-bs-parent="#sss"><div class="accordion-body">Yangın, su baskını, trafik kazası gibi can ve mal güvenliğini tehdit eden durumlarda bu sistemi beklemeden <b>112 Acil Çağrı Merkezi</b>'ni arayın. Su ve kanalizasyon arızaları için <b>ALO 185</b> (DESKİ) hattını da kullanabilirsiniz.</div></div></div>
+  </div>
+</main>
+{% endblock %}

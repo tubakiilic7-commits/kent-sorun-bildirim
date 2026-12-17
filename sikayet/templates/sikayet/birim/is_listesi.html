@@ -1,0 +1,100 @@
+{% extends "sikayet/birim/base.html" %}
+{% load static sikayet_ekstra %}
+{% block baslik %}Birim İş Listesi · Kent Sorun Bildirim{% endblock %}
+{% block ek_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block icerik %}
+<main class="icerik">
+<div class="is-duzen">
+  <div class="d-flex flex-column gap-3" style="min-width:0">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div><h1 class="sayfa-baslik">Birim İş Listesi</h1><div class="sayfa-alt">Kayıtlar aciliyet puanına göre sıralanmıştır.</div></div>
+      <form class="d-flex flex-wrap gap-2" method="get">
+        <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm rounded-pill" placeholder="🔍 Kayıt no, adres..." style="width:190px">
+        <select name="kategori" class="form-select form-select-sm rounded-pill w-auto" onchange="this.form.submit()"><option value="">Kategori ▾</option>{% for k in kategoriler %}<option value="{{ k.pk }}" {% if kategori_id == k.pk|stringformat:"s" %}selected{% endif %}>{{ k.kategori_adi }}</option>{% endfor %}</select>
+        <select name="durum" class="form-select form-select-sm rounded-pill w-auto" onchange="this.form.submit()"><option value="">Durum ▾</option>{% for kod, ad in durumlar %}<option value="{{ kod }}" {% if durum == kod %}selected{% endif %}>{{ ad }}</option>{% endfor %}<option value="tumu" {% if durum == 'tumu' %}selected{% endif %}>Tümü</option></select>
+      </form>
+    </div>
+    {% if sure_asan %}<div class="alert alert-danger py-2 mb-0 small">⏱ Biriminizde çözüm süresini (SLA) aşmış <b>{{ sure_asan }}</b> açık kayıt var.</div>{% endif %}
+    <div class="ozet-kartlar">
+      <div class="ozet-kart"><div class="etiket">Karar bekleyen</div><div class="sayi">{{ karar_bekleyen }}</div><div class="alt">Yeni gelen kayıtlar</div></div>
+      <div class="ozet-kart"><div class="etiket">Ekip bekleyen</div><div class="sayi renk-acil">{{ ekip_bekleyen }}</div><div class="alt">{% if musait_sayisi %}{{ musait_sayisi }} müsait ekip var{% else %}Müsait ekip yok{% endif %}</div></div>
+      <div class="ozet-kart"><div class="etiket">Sahada</div><div class="sayi renk-atandi">{{ sahada }}</div><div class="alt">Atanmış görevler</div></div>
+      <div class="ozet-kart"><div class="etiket">Bu hafta çözülen</div><div class="sayi renk-normal">{{ bu_hafta_cozulen }}</div><div class="alt">Çözülen sorun</div></div>
+    </div>
+    <div class="kart p-2 p-md-3 table-responsive">
+      <table class="tablo">
+        <thead><tr><th>Kayıt</th><th>Kategori</th><th>Konum</th><th class="text-center">Bildirim</th><th>Aciliyet</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+        {% for k in liste %}
+          <tr class="{% if secili and secili.pk == k.pk %}secili{% endif %}">
+            <td class="fw-600">#{{ k.pk }}</td><td class="text-nowrap">{{ k.kategori.kategori_adi }}</td><td class="text-truncate" style="max-width:150px">{{ k.adres|default:"—" }}</td>
+            <td class="text-center">{{ k.bildirim_sayisi }}</td><td>{% aciliyet_cubuk k %}</td><td>{% durum_rozet k.durum %}</td>
+            <td class="text-nowrap">{% if k.durum == 'atandi' %}{% with g=k.gorevler.all.0 %}<a class="incele text-soluk fw-normal" href="?kayit={{ k.pk }}">{{ g.ekip.ekip_adi }}</a>{% endwith %}{% else %}<a class="incele" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if kategori_id %}kategori={{ kategori_id }}&{% endif %}{% if durum %}durum={{ durum }}&{% endif %}kayit={{ k.pk }}">İncele →</a>{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="7" class="text-center text-soluk py-4">Bu filtreye uyan kayıt yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if secili %}
+  <aside class="yan-panel">
+    <div class="d-flex justify-content-between"><span class="small text-soluk">Kayıt #{{ secili.pk }}</span><a href="?" class="text-decoration-none text-soluk" aria-label="Kapat">✕</a></div>
+    <h2 class="h5 fw-700 mt-1">{{ secili.kategori.kategori_adi }}</h2>
+    <div class="d-flex flex-wrap gap-1 mb-3"><span class="rozet rozet-acil-{{ secili.aciliyet_sinifi }}">Aciliyet {{ secili.aciliyet_puani|floatformat:0 }}</span>{% durum_rozet secili.durum %}<span class="rozet rozet-beklemede">{{ secili.bildirim_sayisi }} bildirim</span></div>
+    <div class="mini-harita mb-2" id="mini-harita" data-enlem="{{ secili.enlem|stringformat:'f' }}" data-boylam="{{ secili.boylam|stringformat:'f' }}"></div>
+    <div class="small text-soluk mb-2">{{ secili.adres }} · {{ secili.olusturma_tarihi|tarih_kisa }}</div>
+    {% if ilk_bildirim.fotograf %}<a href="{{ ilk_bildirim.fotograf.url }}" target="_blank"><img class="foto-kucuk mb-2" src="{{ ilk_bildirim.fotograf.url }}" alt="Vatandaş fotoğrafı"></a>{% endif %}
+    <div class="alinti mb-3">“{{ ilk_bildirim.aciklama }}”{% if secili.bildirim_sayisi > 1 %}<div class="text-soluk small fst-normal mt-1">+{{ secili.bildirim_sayisi|add:"-1" }} benzer bildirim</div>{% endif %}</div>
+
+    {% if secili.durum == 'birimde' or secili.durum == 'beklemede' or secili.durum == 'alindi' %}
+    <form method="post" action="{% url 'kayit_islem' secili.pk 'ata' %}" id="ata-form">{% csrf_token %}
+      <div class="fw-600 small mb-2">Saha ekibine görev ata</div>
+      {% for e in ekipler %}{% with d=e.anlik_durum %}
+      <label class="ekip-sec {% if d != 'musait' %}pasif{% endif %}"><input type="radio" name="ekip" value="{{ e.pk }}" class="form-check-input m-0" {% if d != 'musait' %}disabled{% endif %}><span class="fw-600 flex-grow-1 small">{{ e.ekip_adi }}</span><span class="rozet rozet-{{ d }}">{% if d == 'musait' %}Müsait{% elif d == 'gorevde' %}Görevde{% else %}İzinli{% endif %}</span></label>
+      {% endwith %}{% empty %}<p class="small text-soluk">Bu birime bağlı saha ekibi yok.</p>{% endfor %}
+    </form>
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-outline-danger flex-fill" data-bs-toggle="modal" data-bs-target="#reddet-modal">✕ Reddet</button>
+      {% if musait_var %}<button class="btn btn-primary flex-fill" form="ata-form">✓ Kabul Et ve Ata</button>
+      {% elif secili.durum != 'beklemede' %}<form method="post" action="{% url 'kayit_islem' secili.pk 'beklet' %}" class="flex-fill">{% csrf_token %}<button class="btn btn-warning w-100">Kabul Et, Beklemeye Al</button></form>
+      {% else %}<button class="btn btn-secondary flex-fill" disabled>Müsait ekip bekleniyor</button>{% endif %}
+    </div>
+    {% elif secili.durum == 'atandi' %}
+      <div class="bilgi-kutu small"><b>{{ son_gorev.ekip.ekip_adi }}</b> görevli · {{ son_gorev.get_gorev_durumu_display }}<br><span class="text-soluk">Atama: {{ son_gorev.atama_tarihi|tarih_kisa }} · {{ son_gorev.atayan.get_full_name }}</span>{% if son_gorev.cozum_notu %}<div class="mt-1">Not: {{ son_gorev.cozum_notu }}</div>{% endif %}</div>
+    {% elif secili.durum == 'cozuldu' %}
+      <div class="fw-600 small mb-1">Çözüm ({{ son_gorev.ekip.ekip_adi }}, {{ son_gorev.tamamlanma_tarihi|tarih_kisa }})</div>
+      {% if son_gorev.cozum_fotografi %}<img class="foto-kucuk mb-2" src="{{ son_gorev.cozum_fotografi.url }}" alt="Çözüm fotoğrafı">{% endif %}
+      <div class="alinti mb-3 fst-normal">{{ son_gorev.cozum_notu }}</div>
+      <form method="post" action="{% url 'kayit_islem' secili.pk 'kapat' %}">{% csrf_token %}<button class="btn btn-primary w-100">Kaydı Kapat</button></form>
+    {% else %}
+      <div class="bilgi-kutu small">Bu kayıt {{ secili.kapanis_tarihi|tarih_kisa }} tarihinde kapatıldı.</div>
+    {% endif %}
+  </aside>
+
+  <div class="modal fade" id="reddet-modal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content p-2" method="post" action="{% url 'kayit_islem' secili.pk 'reddet' %}">{% csrf_token %}
+    <div class="modal-header border-0"><div><h5 class="modal-title fw-700">Kaydı Reddet · #{{ secili.pk }}</h5><div class="small text-soluk">{{ secili.kategori.kategori_adi }} · {{ secili.adres }} · {{ secili.bildirim_sayisi }} bildirim</div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button></div>
+    <div class="modal-body">
+      <div class="fw-600 small mb-2">Red nedeni</div>
+      {% for kod, ad in red_nedenleri %}<div class="form-check"><input class="form-check-input" type="radio" name="neden" id="n-{{ kod }}" value="{{ kod }}" required {% if forloop.first %}checked{% endif %}><label class="form-check-label small" for="n-{{ kod }}">{{ ad }}</label></div>{% endfor %}
+      <div id="birim-alani"><div class="fw-600 small mt-3 mb-2">Yönlendirilecek birim</div><select name="birim" class="form-select"><option value="">Birim seçin</option>{% for b in diger_birimler %}<option value="{{ b.pk }}">{{ b.birim_adi }}</option>{% endfor %}</select></div>
+      <div class="fw-600 small mt-3 mb-2">Açıklama</div><textarea name="aciklama" class="form-control" rows="3" maxlength="400" placeholder="Örn. Kaldırım, park alanının içinde kalıyor. Park ve Bahçeler'e yönlendirildi."></textarea>
+      <div class="small text-soluk mt-2">Vatandaşa kaydın yönlendirildiği/kapatıldığı SMS ile bildirilecektir.</div>
+    </div>
+    <div class="modal-footer border-0"><button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Vazgeç</button><button class="btn btn-outline-danger" id="red-btn">✕ Reddet ve Yönlendir</button></div>
+  </form></div></div>
+  {% endif %}
+</div>
+</main>
+{% endblock %}
+{% block js %}
+{% if secili %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+const m=document.getElementById('mini-harita');const p=[parseFloat(m.dataset.enlem),parseFloat(m.dataset.boylam)];
+const h=L.map(m,{zoomControl:false,attributionControl:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(h);L.marker(p).addTo(h);
+const alan=document.getElementById('birim-alani'),btn=document.getElementById('red-btn');
+document.querySelectorAll('input[name=neden]').forEach(r=>r.addEventListener('change',()=>{const y=r.value==='alan_disi'&&r.checked;if(r.checked){alan.style.display=y?'':'none';btn.textContent=y?'✕ Reddet ve Yönlendir':'✕ Reddet ve Kapat';}}));
+</script>
+{% endif %}
+{% endblock %}

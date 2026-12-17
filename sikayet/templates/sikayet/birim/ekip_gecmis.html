@@ -1,0 +1,12 @@
+{% extends "sikayet/birim/base.html" %}
+{% load sikayet_ekstra %}
+{% block icerik %}
+<main class="icerik">
+  <a href="{% url 'birim_ekipler' %}" class="text-soluk text-decoration-none">← Saha ekipleri</a>
+  <h1 class="sayfa-baslik mt-2 mb-3">{{ ekip.ekip_adi }} · Görev geçmişi</h1>
+  <div class="kart table-responsive"><table class="tablo">
+    <thead><tr><th>Kayıt</th><th>Kategori</th><th>Adres</th><th>Atama</th><th>Atayan</th><th>Durum</th><th>Tamamlanma</th><th>Not</th></tr></thead>
+    <tbody>{% for g in gorevler %}<tr><td><a href="{% url 'is_listesi' %}?durum=tumu&kayit={{ g.kayit_id }}">#{{ g.kayit_id }}</a></td><td>{{ g.kayit.kategori.kategori_adi }}</td><td>{{ g.kayit.adres }}</td><td>{{ g.atama_tarihi|tarih_kisa }}</td><td>{{ g.atayan.get_full_name }}</td><td>{{ g.get_gorev_durumu_display }}</td><td>{{ g.tamamlanma_tarihi|tarih_kisa }}</td><td class="small">{{ g.cozum_notu }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="text-center text-soluk py-4">Henüz görev yok.</td></tr>{% endfor %}</tbody></table></div>
+</main>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% block baslik %}Raporlar ve İstatistikler · Kent Sorun Bildirim{% endblock %}
+{% block icerik %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div><h1 class="sayfa-baslik">Raporlar ve İstatistikler</h1><div class="sayfa-alt">{% if birim_id %}Seçili birim{% else %}Tüm birimler{% endif %} · {{ bas|date:"d.m.Y" }} – {{ bit|date:"d.m.Y" }}</div></div>
+  {% include "sikayet/ortak/_rapor_filtre.html" %}
+</div>
+<div class="rapor-kartlar mb-4">
+  <div class="ozet-kart"><div class="etiket">Toplam bildirim</div><div class="sayi">{{ o.bildirim }}</div><div class="alt">Birleştirme öncesi</div></div>
+  <div class="ozet-kart"><div class="etiket">Sorun kaydı</div><div class="sayi">{{ o.gelen }}</div><div class="alt">{{ o.birlestirilen }} mükerrer birleştirildi</div></div>
+  <div class="ozet-kart"><div class="etiket">Çözülen</div><div class="sayi text-success">{{ o.cozulen }}</div><div class="alt">Çözüm oranı %{{ o.cozum_orani }}</div></div>
+  <div class="ozet-kart"><div class="etiket">Ort. çözüm süresi</div><div class="sayi" style="color:var(--lacivert)">{% if o.ort_cozum_saat is not None %}{{ o.ort_cozum_saat }} sa{% else %}—{% endif %}</div><div class="alt">{{ o.sure_asan }} kayıt süreyi aştı</div></div>
+  <div class="ozet-kart"><div class="etiket">Memnuniyet</div><div class="sayi" style="color:#f0a020">{% if o.memnuniyet %}{{ o.memnuniyet }}/5{% else %}—{% endif %}</div><div class="alt">{{ o.degerlendirme_sayisi }} değerlendirme</div></div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-xl-5"><div class="kart h-100"><div class="kart-baslik">Kategoriye göre sorun kayıtları</div><div class="cubuk-liste">{% for k in kategoriler %}<div><span>{{ k.ad }}</span><i style="width:{{ k.yuzde }}%"></i><b>{{ k.sayi }}</b></div>{% empty %}<p class="small text-soluk">Bu dönemde kayıt yok.</p>{% endfor %}</div></div></div>
+  <div class="col-xl-7"><div class="kart h-100"><div class="kart-baslik">Haftalık açılan / çözülen kayıt</div><div style="height:240px"><canvas id="haftalik"></canvas></div></div></div>
+</div>
+<div class="kart table-responsive"><div class="kart-baslik">Birim performansı</div><table class="tablo">
+  <thead><tr><th>Birim</th><th>Kayıt sayısı</th><th>Çözüm oranı</th><th>Ort. çözüm süresi</th><th>Memnuniyet</th></tr></thead>
+  <tbody>{% for s in birim_performansi %}<tr><td>{{ s.birim.birim_adi }}</td><td>{{ s.kayit }}</td><td>%{{ s.cozum_orani }}</td><td>{% if s.ort_saat is not None %}{{ s.ort_saat }} sa{% else %}—{% endif %}</td><td>{% if s.memnuniyet %}★ {{ s.memnuniyet }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
+{% block js %}{% include "sikayet/ortak/_grafik_js.html" %}{% endblock %}

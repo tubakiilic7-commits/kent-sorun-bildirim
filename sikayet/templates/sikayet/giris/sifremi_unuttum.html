@@ -1,0 +1,7 @@
+{% extends "sikayet/giris/base_giris.html" %}
+{% block sol %}<h1>Şifrenizi mi unuttunuz?</h1>{% endblock %}
+{% block sag %}
+<h2>Şifre yenileme</h2>
+<p class="text-soluk">Personel şifreleri belediyenin bilgi işlem birimi tarafından yönetilir. Şifrenizi yenilemek için sistem yöneticisine başvurun; size yeni bir geçici şifre tanımlanacaktır.</p>
+<a class="btn btn-primary mt-3" href="{% url 'personel_giris' %}">Personel girişine dön</a>
+{% endblock %}

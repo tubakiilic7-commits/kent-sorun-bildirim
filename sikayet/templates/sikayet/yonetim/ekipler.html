@@ -1,0 +1,11 @@
+{% extends "sikayet/yonetim/base.html" %}
+{% block baslik %}Saha Ekibi Tanımları{% endblock %}
+{% block icerik %}
+{% include "sikayet/yonetim/_ust.html" with sayfa="Saha Ekibi Tanımları" alt="Ekiplerin bağlı olduğu birim, üyeleri ve aracı" yeni_etiket="Yeni Ekip" %}
+<div class="tanim-duzen">
+  <div class="kart table-responsive"><table class="tablo">
+    <thead><tr><th>Ekip adı</th><th>Birim</th><th class="text-center">Üye sayısı</th><th>Araç plakası</th><th>Durum</th><th></th></tr></thead>
+    <tbody>{% for e in liste %}<tr class="{% if nesne.pk == e.pk %}secili{% endif %}"><td class="fw-600">{{ e.ekip_adi }}</td><td>{{ e.birim.birim_adi }}</td><td class="text-center">{{ e.uye_sayisi }}</td><td>{{ e.arac_plakasi|default:"—" }}</td><td><span class="rozet rozet-{% if not e.aktif %}pasif{% elif not e.musaitlik_durumu %}izinli{% else %}aktif{% endif %}">{% if not e.aktif %}Pasif{% elif not e.musaitlik_durumu %}İzinli{% else %}Aktif{% endif %}</span></td><td><a class="incele" href="?duzenle={{ e.pk }}">Düzenle</a></td></tr>{% endfor %}</tbody></table></div>
+  {% include "sikayet/yonetim/_form_panel.html" with baslik="Ekip" %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% if form_acik %}
+<aside class="kart">
+  <div class="kart-baslik">{% if nesne %}{{ baslik }} Düzenle{% else %}Yeni {{ baslik }}{% endif %}</div>
+  <form method="post" novalidate>{% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="alert alert-danger py-2 small">{{ e }}</div>{% endfor %}
+    {% for alan in form %}
+      {% if alan.widget_type == 'checkbox' %}
+        <div class="form-check form-switch d-flex justify-content-between ps-0 mb-3"><label class="form-check-label small" for="{{ alan.id_for_label }}">{{ alan.label }}</label>{{ alan }}</div>
+      {% else %}
+        <div class="mb-3"><label class="small mb-1" for="{{ alan.id_for_label }}">{{ alan.label }}</label>{{ alan }}
+          {% if alan.help_text %}<div class="form-text small">{{ alan.help_text }}</div>{% endif %}
+          {% for e in alan.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      {% endif %}
+    {% endfor %}
+    <div class="d-flex gap-2"><a class="btn btn-outline-dark flex-fill" href="{{ request.path }}">Vazgeç</a><button class="btn btn-primary flex-fill">Kaydet</button></div>
+  </form>
+</aside>
+{% else %}
+<aside class="kart text-soluk small">Düzenlemek için listeden bir satır seçin veya <a href="?yeni=1">yeni {{ baslik|lower }} ekleyin</a>.</aside>
+{% endif %}
