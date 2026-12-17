@@ -65,6 +65,38 @@ Testleri çalıştırmak için: `python manage.py test sikayet`
    ```
 5. **Web** sekmesinde **Reload** düğmesine basın. Site `https://KULLANICI.pythonanywhere.com` adresinde açılır.
 
+### Otomatik kurulum 403 hatası verirse: elle kurulum
+
+`pa_autoconfigure_django.py` "GET to check webapp existence via API failed, got <Response [403]>" hatası verirse, hesabın API izni yoktur. O zaman aynı işi Web sekmesinden elle yapın (`KULLANICI` yerine kendi kullanıcı adınızı yazın):
+
+1. Bash konsolunda:
+   ```bash
+   git clone https://github.com/tubakiilic7-commits/kent-sorun-bildirim.git
+   cd kent-sorun-bildirim
+   mkvirtualenv --python=python3.12 kent
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py collectstatic --noinput
+   python manage.py ornek_veri --sifre "KendiGüçlüŞifreniz"
+   ```
+2. **Web** sekmesi → **Add a new web app** → **Next** → **Manual configuration** → **Python 3.12** → **Next**.
+3. Açılan sayfada:
+   - **Source code:** `/home/KULLANICI/kent-sorun-bildirim`
+   - **Virtualenv:** `/home/KULLANICI/.virtualenvs/kent`
+   - **Static files:** URL `/static/` → Directory `/home/KULLANICI/kent-sorun-bildirim/static`
+   - **Static files:** URL `/media/` → Directory `/home/KULLANICI/kent-sorun-bildirim/media`
+4. **WSGI configuration file** bağlantısını açın, içindekilerin tamamını silin ve şunu yapıştırıp kaydedin:
+   ```python
+   import os, sys
+   sys.path.insert(0, '/home/KULLANICI/kent-sorun-bildirim')
+   os.environ['DJANGO_SETTINGS_MODULE'] = 'kentsorun.settings'
+   from django.core.wsgi import get_wsgi_application
+   application = get_wsgi_application()
+   ```
+5. Sayfanın üstündeki **Reload** düğmesine basın.
+
+Sonraki bir konsolda sanal ortamı açmak için `workon kent` yazın.
+
 Güncelleme yapınca konsolda şunları çalıştırın, ardından Web sekmesinde **Reload**'a basın:
 
 ```bash
