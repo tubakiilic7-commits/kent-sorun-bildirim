@@ -54,7 +54,7 @@ Testleri çalıştırmak için: `python manage.py test sikayet`
 2. **Consoles → Bash** ile bir konsol açın ve şunu çalıştırın (depo adresini kendi adresinizle değiştirin):
    ```bash
    pip3.10 install --user pythonanywhere
-   pa_autoconfigure_django.py --python=3.12 https://github.com/KULLANICI/kent-sorun-bildirim.git
+   pa_autoconfigure_django.py --python=3.12 https://github.com/tubakiilic7-commits/kent-sorun-bildirim.git
    ```
    Bu komut bir süre çalışır. Sanal ortamı kurar, veritabanını oluşturur ve web uygulamasını ayarlar. Süper kullanıcı sorarsa istediğiniz bilgileri girebilirsiniz; bu hesap uygulamada kullanılmaz.
 3. Aynı konsolda örnek verileri yükleyin:
