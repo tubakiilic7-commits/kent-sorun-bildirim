@@ -92,7 +92,7 @@
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script>
 const m=document.getElementById('mini-harita');const p=[parseFloat(m.dataset.enlem),parseFloat(m.dataset.boylam)];
-const h=L.map(m,{zoomControl:false,attributionControl:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(h);L.marker(p).addTo(h);
+const h=L.map(m,{zoomControl:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(h);L.marker(p).addTo(h);
 const alan=document.getElementById('birim-alani'),btn=document.getElementById('red-btn');
 document.querySelectorAll('input[name=neden]').forEach(r=>r.addEventListener('change',()=>{const y=r.value==='alan_disi'&&r.checked;if(r.checked){alan.style.display=y?'':'none';btn.textContent=y?'✕ Reddet ve Yönlendir':'✕ Reddet ve Kapat';}}));
 </script>

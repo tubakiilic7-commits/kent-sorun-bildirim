@@ -42,7 +42,7 @@
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
 <script>
 const p=[{{ kayit.enlem|stringformat:'f' }},{{ kayit.boylam|stringformat:'f' }}];
-const h=L.map('mini-harita',{zoomControl:false,attributionControl:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(h);L.marker(p).addTo(h);
+const h=L.map('mini-harita',{zoomControl:false}).setView(p,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(h);L.marker(p).addTo(h);
 const form=document.getElementById('kapat-form');
 if(form){
   const foto=document.getElementById('cozum_fotografi'),not=document.getElementById('cozum_notu'),btn=document.getElementById('kapat-btn'),ipucu=document.getElementById('kapat-ipucu');

@@ -103,6 +103,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 FOTOGRAF_MAKS_BOYUT = 6 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024
 
+# OpenStreetMap harita ve adres servisleri, isteğin hangi siteden geldiğini (Referer) ister;
+# Django'nun varsayılanı "same-origin" bunu göndermez ve haritalar "Access blocked" görünür.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 SESSION_COOKIE_HTTPONLY = True
 if not DEBUG:
     SESSION_COOKIE_SECURE = os.environ.get("DJANGO_HTTPS", "1") == "1"
