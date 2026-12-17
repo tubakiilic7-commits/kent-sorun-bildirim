@@ -1,0 +1,21 @@
+{% load sikayet_ekstra %}<a class="gorev-kart {{ k.aciliyet_sinifi }}{% if benim %} benim{% endif %}" href="{% url 'gorev_detay' gorev.pk %}">
+  <div class="gorev-kart-ust">
+    <div>
+      {% if benim %}<div class="gorev-etiket">Size atandı</div>{% endif %}
+      <div class="gorev-baslik">{{ k.kategori.kategori_adi }}</div>
+      <div class="gorev-adres">📍 {{ k.adres|default:"Adres belirtilmemiş"|truncatechars:42 }}</div>
+    </div>
+    <div class="text-end">
+      <span class="gorev-puan renk-{{ k.aciliyet_sinifi }}">{{ k.aciliyet_puani|floatformat:0 }}</span>
+      <div class="gorev-puan-etiket">aciliyet</div>
+    </div>
+  </div>
+  <div class="gorev-meta">
+    <span>#{{ k.pk }}</span>
+    <span class="rozet {% if gorev.gorev_durumu == 'devam' %}rozet-birimde{% else %}rozet-atandi{% endif %}">{{ gorev.get_gorev_durumu_display }}</span>
+    <span>👥 {{ k.bildirim_sayisi }} bildirim</span>
+    <span>🕒 {{ gorev.atama_tarihi|once }}</span>
+    <span class="{% if k.kalan_saat < 0 %}gecikti{% endif %}">⏱ {{ k.kalan_saat|kalan_sure }}</span>
+  </div>
+  <span class="gorev-ok" aria-hidden="true">›</span>
+</a>

@@ -4,6 +4,7 @@
 {% block ek_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
 {% block icerik %}
 <header class="saha-ust"><a href="{% url 'gorevlerim' %}" aria-label="Geri">←</a><h1>Görev #{{ kayit.pk }}</h1></header>
+<div class="saha-serit"><span>🏛️ {{ kayit.birim.birim_adi }}</span><span class="fw-600">{{ gorev.ekip.ekip_adi }}</span></div>
 <div class="p-3">
   <div class="saha-kutu">
     <div class="fw-700 fs-5">{{ kayit.kategori.kategori_adi }}</div>

@@ -262,7 +262,13 @@ class EkranTestleri(Temel):
         # saha ekibi
         c.force_login(self.saha)
         gorev = Gorev.objects.get()
-        self.assertContains(c.get(reverse("gorevlerim")), "Çukur / Bozuk Yol")
+        r = c.get(reverse("gorevlerim"))
+        self.assertContains(r, "Çukur / Bozuk Yol")
+        self.assertContains(r, "Fen İşleri Müdürlüğü")  # bağlı olduğu birim görünür
+        r = c.get(reverse("gorevlerim") + "?sekme=birim")
+        self.assertContains(r, "Size atandı")
+        self.assertContains(c.get(reverse("gorevlerim") + f"?sekme=birim&kategori={self.cukur.pk}"), "Size atandı")
+        self.assertEqual(c.get(reverse("gorevlerim") + "?sekme=tamamlanan").status_code, 200)
         r = c.post(reverse("gorev_detay", args=[gorev.pk]), {"tamamen": "evet", "cozum_notu": ""})
         self.assertContains(r, "fotoğraf")
         r = c.post(reverse("gorev_detay", args=[gorev.pk]), {"tamamen": "evet", "cozum_notu": "Kapatıldı", "cozum_fotografi": foto()})

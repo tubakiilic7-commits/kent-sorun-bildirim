@@ -50,3 +50,33 @@ def durum_adi(kod):
     if kod in Durum.values:
         return Durum(kod).label
     return kod or "—"
+
+
+def _sure_yazi(saat):
+    saat = int(abs(saat))
+    if saat < 1:
+        return "1 saatten az"
+    if saat < 24:
+        return f"{saat} sa"
+    gun, kalan = divmod(saat, 24)
+    return f"{gun} gün {kalan} sa" if kalan else f"{gun} gün"
+
+
+@register.filter
+def kalan_sure(saat):
+    """SLA'ya kalan süre: '5 sa kaldı' / '2 gün 3 sa gecikti'."""
+    if saat is None:
+        return ""
+    return f"{_sure_yazi(saat)} {'kaldı' if saat >= 0 else 'gecikti'}"
+
+
+@register.filter
+def once(tarih):
+    """'3 sa önce', '2 gün önce' gibi kısa göreli zaman."""
+    if not tarih:
+        return "—"
+    saat = (timezone.now() - tarih).total_seconds() / 3600
+    if saat < 1:
+        dakika = max(1, int(saat * 60))
+        return f"{dakika} dk önce"
+    return f"{_sure_yazi(saat)} önce"

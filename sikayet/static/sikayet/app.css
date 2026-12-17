@@ -233,3 +233,48 @@ a{color:var(--lacivert)}
   .cubuk-liste div{grid-template-columns:120px 1fr 32px}
 }
 @media print{.ust-menu,.yan-menu,.no-print{display:none!important}.yonetim-govde{display:block}body,.yonetim-govde{background:#fff}}
+
+/* ---- saha: görev listesi (yeni tasarım) ---- */
+.saha-hero{background:linear-gradient(135deg,#0f2c79 0%,#3b4ba3 100%);color:#fff;padding:1rem 1.1rem 1.1rem;border-radius:0 0 22px 22px}
+.saha-birim{display:flex;gap:.7rem;align-items:center}
+.saha-birim-ikon{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.saha-birim-etiket{font-size:.72rem;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.saha-birim-ad{font-weight:700;font-size:1.05rem;line-height:1.25}
+.saha-cikis{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:.3rem .8rem;font-size:.8rem}
+.saha-ekip{margin-top:.9rem;background:#fff;color:#1b1b1b;border-radius:14px;padding:.7rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.saha-ekip-ad{font-weight:700;font-size:1.05rem}
+.saha-ekip-alt{font-size:.8rem;color:#6b6b6b}
+.saha-sayilar{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.7rem}
+.saha-sayilar div{background:rgba(255,255,255,.13);border-radius:12px;padding:.5rem;text-align:center}
+.saha-sayilar b{display:block;font-size:1.35rem;line-height:1.1}
+.saha-sayilar span{font-size:.72rem;opacity:.85}
+.saha-sekmeler{display:flex;gap:.3rem;padding:.8rem 1rem 0;position:sticky;top:0;background:#fff;z-index:600;border-bottom:1px solid #e4e4e4}
+.saha-sekmeler a{flex:1;text-align:center;white-space:nowrap;padding:.55rem .1rem;font-size:.8rem;font-weight:600;color:#6b6b6b;text-decoration:none;border-bottom:3px solid transparent}
+.saha-sekmeler a.aktif{color:var(--lacivert);border-color:var(--lacivert)}
+.saha-sekmeler i{font-style:normal;background:#eceff6;color:#444;border-radius:999px;padding:0 .45rem;font-size:.72rem;margin-left:.2rem}
+.saha-sekmeler a.aktif i{background:var(--lacivert);color:#fff}
+.saha-grup{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#6b6b6b;margin:.4rem 0 .6rem}
+.saha-grup span{background:#eceff6;border-radius:999px;padding:0 .45rem;margin-left:.25rem}
+.gorev-kart{position:relative;display:block;background:#fff;border:1px solid #e2e2e2;border-left:6px solid #9aa3b5;border-radius:14px;padding:.8rem 2rem .7rem .9rem;margin-bottom:.75rem;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+a.gorev-kart:active{transform:scale(.99)}
+.gorev-kart.cok-acil{border-left-color:var(--kirmizi)}.gorev-kart.acil{border-left-color:var(--turuncu)}.gorev-kart.normal{border-left-color:var(--yesil)}
+.gorev-kart.bitti{border-left-color:#5bc35b}
+.gorev-kart.pasif{background:#fafafa;padding-right:.9rem}
+.gorev-kart.benim{box-shadow:0 0 0 2px var(--lacivert)}
+.gorev-kart-ust{display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}
+.gorev-etiket{display:inline-block;font-size:.68rem;font-weight:700;color:#fff;background:var(--lacivert);border-radius:6px;padding:.05rem .4rem;margin-bottom:.2rem}
+.gorev-baslik{font-weight:700;font-size:1.05rem;line-height:1.25}
+.gorev-adres{font-size:.82rem;color:#6b6b6b;margin-top:.1rem}
+.gorev-puan{font-weight:800;font-size:1.35rem;line-height:1}
+.gorev-puan-etiket{font-size:.65rem;color:#888}
+.gorev-meta{display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;font-size:.76rem;color:#555;margin-top:.55rem}
+.gorev-meta .rozet{font-size:.7rem;padding:.1rem .5rem}
+.gorev-meta .gecikti{color:var(--kirmizi);font-weight:700}
+.gorev-ok{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);font-size:1.6rem;color:#b5b5b5}
+.saha-filtre{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.4rem}
+.saha-filtre a{white-space:nowrap;border:1px solid #cfd6e6;border-radius:999px;padding:.25rem .75rem;font-size:.78rem;color:#444;text-decoration:none}
+.saha-filtre a.aktif{background:var(--lacivert);border-color:var(--lacivert);color:#fff}
+.saha-bos{display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center;color:#6b6b6b;padding:3rem 1rem}
+.saha-bos b{color:#333}
+.saha-bos span{font-size:.85rem}
+.saha-serit{background:#eef3fc;color:var(--lacivert);font-size:.8rem;padding:.45rem 1.1rem;display:flex;justify-content:space-between;gap:.5rem}

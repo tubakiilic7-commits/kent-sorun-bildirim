@@ -2,26 +2,100 @@
 {% load sikayet_ekstra %}
 {% block baslik %}Görevlerim · Kent Sorun Bildirim{% endblock %}
 {% block icerik %}
-<header class="saha-ust"><h1>Görevlerim</h1>
-  <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="small" style="font-size:.85rem">Çıkış</button></form></header>
-<div class="p-3">
-  <div class="d-flex gap-2 mb-3">
-    <a class="sekme-hap {% if sekme != 'tamamlanan' %}aktif{% endif %}" href="?sekme=aktif">Aktif ({{ sayi_aktif }})</a>
-    <a class="sekme-hap {% if sekme == 'tamamlanan' %}aktif{% endif %}" href="?sekme=tamamlanan">Tamamlanan ({{ sayi_tamamlanan }})</a>
+<header class="saha-hero">
+  <div class="d-flex justify-content-between align-items-start gap-2">
+    <div class="saha-birim">
+      <span class="saha-birim-ikon" aria-hidden="true">🏛️</span>
+      <div>
+        <div class="saha-birim-etiket">Bağlı olduğunuz birim</div>
+        <div class="saha-birim-ad">{{ birim.birim_adi|default:"Birim atanmamış" }}</div>
+      </div>
+    </div>
+    <form method="post" action="{% url 'cikis' %}">{% csrf_token %}<button class="saha-cikis">Çıkış</button></form>
   </div>
+
   {% if ekip %}
-  <div class="saha-kart d-flex justify-content-between align-items-center" style="border-color:#888">
-    <div><div class="fw-700">{{ ekip.ekip_adi }}</div><div class="small text-soluk">{{ ekip.birim.birim_adi }}</div></div>
+  <div class="saha-ekip">
+    <div>
+      <div class="saha-ekip-ad">{{ ekip.ekip_adi }}</div>
+      <div class="saha-ekip-alt">👤 {{ request.user.get_full_name|default:request.user.username }}{% if ekip.arac_plakasi %} · 🚚 {{ ekip.arac_plakasi }}{% endif %}</div>
+    </div>
     {% with d=ekip.anlik_durum %}<span class="rozet rozet-{{ d }}">{% if d == 'musait' %}Müsait{% elif d == 'gorevde' %}Görevde{% else %}İzinli{% endif %}</span>{% endwith %}
   </div>
-  {% else %}<div class="alert alert-warning">Hesabınız bir saha ekibine bağlı değil. Bilgi işlem birimine başvurun.</div>{% endif %}
-  {% for g in liste %}
-  <a class="saha-kart {{ g.kayit.aciliyet_sinifi }}" href="{% url 'gorev_detay' g.pk %}">
-    <div class="d-flex justify-content-between align-items-start gap-2"><div class="fw-700 fs-5">{{ g.kayit.kategori.kategori_adi }}</div>
-      <span class="rozet {% if g.gorev_durumu == 'devam' %}rozet-birimde{% elif g.gorev_durumu == 'tamamlandi' %}rozet-cozuldu{% else %}rozet-atandi{% endif %}">{{ g.get_gorev_durumu_display }}</span></div>
-    <div class="d-flex justify-content-between small"><span class="text-soluk">#{{ g.kayit_id }} {{ g.kayit.adres|truncatechars:30 }}</span>
-      {% if sekme == 'tamamlanan' %}<span class="text-soluk">{{ g.tamamlanma_tarihi|tarih_kisa }}</span>{% else %}<b class="renk-{{ g.kayit.aciliyet_sinifi }}">Aciliyet {{ g.kayit.aciliyet_puani|floatformat:0 }}</b>{% endif %}</div>
-  </a>
-  {% empty %}<p class="text-center text-soluk my-5">{% if sekme == 'tamamlanan' %}Henüz tamamlanan görev yok.{% else %}Şu an atanmış görev yok. 👍{% endif %}</p>{% endfor %}
+  <div class="saha-sayilar">
+    <div><b>{{ sayi_aktif }}</b><span>Aktif görev</span></div>
+    <div><b>{{ bugun_tamamlanan }}</b><span>Bugün biten</span></div>
+    <div><b>{{ hafta_tamamlanan }}</b><span>Bu hafta biten</span></div>
+  </div>
+  {% endif %}
+</header>
+
+<nav class="saha-sekmeler" aria-label="Görev listeleri">
+  <a class="{% if sekme == 'aktif' %}aktif{% endif %}" href="?sekme=aktif">Görevlerim <i>{{ sayi_aktif }}</i></a>
+  <a class="{% if sekme == 'tamamlanan' %}aktif{% endif %}" href="?sekme=tamamlanan">Tamamlanan <i>{{ sayi_tamamlanan }}</i></a>
+  <a class="{% if sekme == 'birim' %}aktif{% endif %}" href="?sekme=birim">Birim İşleri <i>{{ sayi_birim }}</i></a>
+</nav>
+
+<div class="p-3">
+  {% if not ekip %}
+    <div class="alert alert-warning">Hesabınız bir saha ekibine bağlı değil. Bilgi işlem birimine başvurun.</div>
+  {% endif %}
+
+  {% if sekme == 'aktif' %}
+    {% if devam_eden %}
+      <h2 class="saha-grup">Devam eden <span>{{ devam_eden|length }}</span></h2>
+      {% for g in devam_eden %}{% include "sikayet/saha/_gorev_kart.html" with k=g.kayit gorev=g %}{% endfor %}
+    {% endif %}
+    {% if yeni_atanan %}
+      <h2 class="saha-grup">Yeni atanan <span>{{ yeni_atanan|length }}</span></h2>
+      {% for g in yeni_atanan %}{% include "sikayet/saha/_gorev_kart.html" with k=g.kayit gorev=g %}{% endfor %}
+    {% endif %}
+    {% if not devam_eden and not yeni_atanan %}
+      <div class="saha-bos"><div class="fs-1">✅</div><b>Şu an atanmış görev yok</b><span>Birim yöneticiniz görev atadığında burada görünecek.</span></div>
+    {% endif %}
+
+  {% elif sekme == 'tamamlanan' %}
+    {% for g in tamamlanan %}
+      <a class="gorev-kart bitti" href="{% url 'gorev_detay' g.pk %}">
+        <div class="gorev-kart-ust">
+          <div><div class="gorev-baslik">{{ g.kayit.kategori.kategori_adi }}</div>
+            <div class="gorev-adres">📍 {{ g.kayit.adres|default:"Adres belirtilmemiş"|truncatechars:42 }}</div></div>
+          <span class="rozet rozet-cozuldu">Tamamlandı</span>
+        </div>
+        <div class="gorev-meta"><span>#{{ g.kayit_id }}</span><span>✔ {{ g.tamamlanma_tarihi|tarih_kisa }}</span>{% if g.cozum_notu %}<span class="text-truncate">📝 {{ g.cozum_notu|truncatechars:40 }}</span>{% endif %}</div>
+      </a>
+    {% empty %}
+      <div class="saha-bos"><div class="fs-1">📋</div><b>Henüz tamamlanan görev yok</b></div>
+    {% endfor %}
+
+  {% else %}
+    <p class="small text-soluk mb-2">{{ birim.birim_adi }} birimindeki tüm açık işler, aciliyete göre sıralı. Size atanan işleri açıp kapatabilirsiniz.</p>
+    {% if kategoriler %}
+    <div class="saha-filtre">
+      <a class="{% if not kategori_id %}aktif{% endif %}" href="?sekme=birim">Tümü</a>
+      {% for kat in kategoriler %}<a class="{% if kategori_id == kat.pk|stringformat:'s' %}aktif{% endif %}" href="?sekme=birim&kategori={{ kat.pk }}">{{ kat.kategori_adi }}</a>{% endfor %}
+    </div>
+    {% endif %}
+    {% for k in birim_kayitlari %}
+      {% if k.benim_gorevim %}
+        {% include "sikayet/saha/_gorev_kart.html" with gorev=k.benim_gorevim benim=True %}
+      {% else %}
+        <div class="gorev-kart {{ k.aciliyet_sinifi }} pasif">
+          <div class="gorev-kart-ust">
+            <div><div class="gorev-baslik">{{ k.kategori.kategori_adi }}</div>
+              <div class="gorev-adres">📍 {{ k.adres|default:"Adres belirtilmemiş"|truncatechars:42 }}</div></div>
+            <span class="gorev-puan renk-{{ k.aciliyet_sinifi }}">{{ k.aciliyet_puani|floatformat:0 }}</span>
+          </div>
+          <div class="gorev-meta">
+            <span>#{{ k.pk }}</span>
+            <span>{% if k.atanan_ekip %}👷 {{ k.atanan_ekip.ekip_adi }}{% else %}⏳ Ekip bekliyor{% endif %}</span>
+            <span class="{% if k.kalan_saat < 0 %}gecikti{% endif %}">⏱ {{ k.kalan_saat|kalan_sure }}</span>
+          </div>
+        </div>
+      {% endif %}
+    {% empty %}
+      <div class="saha-bos"><div class="fs-1">🎉</div><b>Birimde açık iş yok</b></div>
+    {% endfor %}
+  {% endif %}
 </div>
 {% endblock %}
