@@ -123,9 +123,16 @@ class KuralTestleri(Temel):
         self.assertEqual(self.ekip.anlik_durum, "gorevde")
         ikinci, _ = self._bildir(self.v2, kategori=self.kaldirim)
         with self.assertRaises(services.IsKuraliHatasi):
-            services.ekip_ata(ikinci, self.ekip, self.yonetici)  # ekip görevde
-        with self.assertRaises(services.IsKuraliHatasi):
             services.ekip_ata(ikinci, self.ekip2, self.park_yon)  # başka birimin yöneticisi
+        # elinde iş olan (görevde) ekibe de yeni iş atanabilir
+        services.ekip_ata(ikinci, self.ekip, self.yonetici)
+        self.assertEqual(self.ekip.gorevler.exclude(gorev_durumu="tamamlandi").count(), 2)
+        # izinli ekibe atanamaz
+        ucuncu, _ = self._bildir(self.v1, kategori=self.kaldirim, enlem="37.800000")
+        self.ekip.musaitlik_durumu = False
+        self.ekip.save()
+        with self.assertRaises(services.IsKuraliHatasi):
+            services.ekip_ata(ucuncu, self.ekip, self.yonetici)
 
     def test_beklemeye_alma(self):
         kayit, _ = self._bildir(self.v1)
@@ -253,6 +260,8 @@ class EkranTestleri(Temel):
         # birim yöneticisi
         c.force_login(self.yonetici)
         self.assertContains(c.get(reverse("is_listesi") + f"?kayit={kayit.pk}"), "Kabul Et ve Ata")
+        r = c.post(reverse("kayit_islem", args=[kayit.pk, "ata"]), {}, follow=True)  # ekip seçilmeden
+        self.assertContains(r, "saha ekibini seçin")
         c.post(reverse("kayit_islem", args=[kayit.pk, "ata"]), {"ekip": self.ekip.pk})
         kayit.refresh_from_db()
         self.assertEqual(kayit.durum, Durum.ATANDI)

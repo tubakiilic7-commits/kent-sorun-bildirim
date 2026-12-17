@@ -228,7 +228,16 @@ def _birim_yetkisi(kayit, yonetici):
 
 
 def musait_ekipler(birim):
+    """Elinde iş olmayan, izinli olmayan ekipler (özet kartlarındaki 'müsait ekip' sayısı için)."""
     return [e for e in SahaEkibi.objects.filter(birim=birim, aktif=True) if e.anlik_durum == "musait"]
+
+
+def atanabilir_ekipler(birim):
+    """İş atanabilecek ekipler: aktif ve izinli olmayan (müsaitlik_durumu açık) ekipler.
+
+    Elinde iş olan (Görevde) ekibe de yeni iş atanabilir; işler ekibin listesinde aciliyete göre sıralanır.
+    """
+    return list(SahaEkibi.objects.filter(birim=birim, aktif=True, musaitlik_durumu=True))
 
 
 @transaction.atomic
@@ -238,8 +247,8 @@ def ekip_ata(kayit, ekip, yonetici):
         raise IsKuraliHatasi("Bu kayda şu an görev atanamaz.")
     if ekip.birim_id != kayit.birim_id:
         raise IsKuraliHatasi("Seçilen ekip bu birime bağlı değil.")
-    if ekip.anlik_durum != "musait":
-        raise IsKuraliHatasi(f"{ekip.ekip_adi} şu an müsait değil.")
+    if not (ekip.aktif and ekip.musaitlik_durumu):
+        raise IsKuraliHatasi(f"{ekip.ekip_adi} izinli olduğu için görev atanamaz.")
     Gorev.objects.create(kayit=kayit, ekip=ekip, atayan=yonetici)
     eski = kayit.durum
     kayit.durum = Durum.ATANDI

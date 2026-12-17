@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -74,13 +74,19 @@ def is_listesi(request):
     if secili_id.isdigit():
         secili = tum.filter(pk=int(secili_id)).first()
         if secili:
-            ekipler = SahaEkibi.objects.filter(birim=birim, aktif=True)
+            ekipler = list(
+                SahaEkibi.objects.filter(birim=birim, aktif=True).annotate(
+                    acik_is=Count("gorevler", filter=~Q(gorevler__gorev_durumu=GorevDurumu.TAMAMLANDI))
+                )
+            )
+            # Önce müsait, sonra görevde (az işi olan önce), en son izinli ekipler
+            ekipler.sort(key=lambda e: (not e.musaitlik_durumu, e.acik_is, e.ekip_adi))
             baglam.update(
                 {
                     "secili": secili,
                     "ilk_bildirim": secili.ilk_bildirim,
                     "ekipler": ekipler,
-                    "musait_var": bool(musaitler),
+                    "musait_var": any(e.musaitlik_durumu for e in ekipler),
                     "son_gorev": secili.son_gorev,
                     "diger_birimler": Birim.objects.exclude(pk=birim.pk),
                     "red_nedenleri": services.RED_NEDENLERI.items(),
@@ -96,7 +102,10 @@ def kayit_islem(request, pk, islem):
     geri = f"{reverse('is_listesi')}?kayit={kayit.pk}"
     try:
         if islem == "ata":
-            ekip = get_object_or_404(SahaEkibi, pk=request.POST.get("ekip") or 0, birim=kayit.birim)
+            ekip_id = request.POST.get("ekip", "")
+            ekip = SahaEkibi.objects.filter(pk=int(ekip_id), birim=kayit.birim).first() if ekip_id.isdigit() else None
+            if not ekip:
+                raise services.IsKuraliHatasi("Lütfen görev atanacak saha ekibini seçin.")
             services.ekip_ata(kayit, ekip, request.user)
             messages.success(request, f"#{kayit.pk} kaydı {ekip.ekip_adi} ekibine atandı.")
         elif islem == "beklet":

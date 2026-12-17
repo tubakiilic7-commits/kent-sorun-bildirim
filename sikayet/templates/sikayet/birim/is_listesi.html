@@ -51,14 +51,14 @@
     <form method="post" action="{% url 'kayit_islem' secili.pk 'ata' %}" id="ata-form">{% csrf_token %}
       <div class="fw-600 small mb-2">Saha ekibine görev ata</div>
       {% for e in ekipler %}{% with d=e.anlik_durum %}
-      <label class="ekip-sec {% if d != 'musait' %}pasif{% endif %}"><input type="radio" name="ekip" value="{{ e.pk }}" class="form-check-input m-0" {% if d != 'musait' %}disabled{% endif %}><span class="fw-600 flex-grow-1 small">{{ e.ekip_adi }}</span><span class="rozet rozet-{{ d }}">{% if d == 'musait' %}Müsait{% elif d == 'gorevde' %}Görevde{% else %}İzinli{% endif %}</span></label>
+      <label class="ekip-sec {% if d == 'izinli' %}pasif{% endif %}"><input type="radio" name="ekip" value="{{ e.pk }}" class="form-check-input m-0" {% if d == 'izinli' %}disabled{% else %}required{% endif %}><span class="fw-600 flex-grow-1 small">{{ e.ekip_adi }}</span><span class="rozet rozet-{{ d }}">{% if d == 'musait' %}Müsait{% elif d == 'gorevde' %}Görevde · {{ e.acik_is }} iş{% else %}İzinli{% endif %}</span></label>
       {% endwith %}{% empty %}<p class="small text-soluk">Bu birime bağlı saha ekibi yok.</p>{% endfor %}
     </form>
     <div class="d-flex gap-2 mt-3">
       <button class="btn btn-outline-danger flex-fill" data-bs-toggle="modal" data-bs-target="#reddet-modal">✕ Reddet</button>
       {% if musait_var %}<button class="btn btn-primary flex-fill" form="ata-form">✓ Kabul Et ve Ata</button>
       {% elif secili.durum != 'beklemede' %}<form method="post" action="{% url 'kayit_islem' secili.pk 'beklet' %}" class="flex-fill">{% csrf_token %}<button class="btn btn-warning w-100">Kabul Et, Beklemeye Al</button></form>
-      {% else %}<button class="btn btn-secondary flex-fill" disabled>Müsait ekip bekleniyor</button>{% endif %}
+      {% else %}<button class="btn btn-secondary flex-fill" disabled>Tüm ekipler izinli</button>{% endif %}
     </div>
     {% elif secili.durum == 'atandi' %}
       <div class="bilgi-kutu small"><b>{{ son_gorev.ekip.ekip_adi }}</b> görevli · {{ son_gorev.get_gorev_durumu_display }}<br><span class="text-soluk">Atama: {{ son_gorev.atama_tarihi|tarih_kisa }} · {{ son_gorev.atayan.get_full_name }}</span>{% if son_gorev.cozum_notu %}<div class="mt-1">Not: {{ son_gorev.cozum_notu }}</div>{% endif %}</div>
