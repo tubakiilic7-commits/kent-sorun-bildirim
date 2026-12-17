@@ -187,7 +187,7 @@ class Command(BaseCommand):
         self.rnd = random.Random(2026)
         self.hesaplar = []
 
-        admin = self._personel("bilgiislem", "Selin", "Aydın", Rol.SISTEM_YONETICISI, sifre)
+        admin = self._personel("bilgiislem", "Gülbeyaz", "Çınar", Rol.SISTEM_YONETICISI, sifre)
         self.ekipler = {}
         for ad, kadi, yonetici, tel, eposta, ekipler, kategoriler in BIRIMLER:
             birim = Birim.objects.create(birim_adi=ad, telefon=tel, eposta=eposta)
